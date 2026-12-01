@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { navigate } from '@/app/router';
+import { navigate, useSearch } from '@/app/router';
+import { safeNext } from '@/app/routes';
 import { Link } from '@/components/Link';
 import { ArrowRightIcon } from '@/components/icons';
 import { PageLoader } from '@/components/layout/PageLoader';
@@ -31,12 +32,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     );
 
     const { user, isLoading } = useAuth();
+    const search = useSearch();
+    const next = safeNext(search.get('next'));
 
     useEffect(() => {
         if (!isLoading && user) {
-            navigate('/dashboard', { replace: true });
+            navigate(next, { replace: true });
         }
-    }, [isLoading, user]);
+    }, [isLoading, user, next]);
 
     if (user) {
         return <PageLoader label="Abriendo tu panel" />;
@@ -73,9 +76,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     <div className="mt-8">
                         <AuthPanel
                             initialMode={mode}
-                            onAuthenticated={() =>
-                                navigate('/dashboard')
-                            }
+                            onAuthenticated={() => navigate(next)}
                         />
                     </div>
 

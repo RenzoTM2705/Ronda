@@ -7,6 +7,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { auth } from './auth/auth.js';
 import { db } from './db/client.js';
 import { env } from './env.js';
+import { eventsRouter, joinRouter } from './events/routes.js';
+import { ApiError } from './http.js';
 
 export function createApp() {
     const app = new Hono();
@@ -70,9 +72,17 @@ export function createApp() {
         });
     });
 
+    // Fase 3: intercambios e invitaciones.
+    app.route('/api/events', eventsRouter);
+    app.route('/api/join', joinRouter);
+
     app.notFound((c) => c.json({ error: 'No encontrado.' }, 404));
 
     app.onError((error, c) => {
+        if (error instanceof ApiError) {
+            return c.json({ error: error.message }, error.status);
+        }
+
         console.error('[ronda-api] Unhandled error', error);
         return c.json({ error: 'Error interno del servidor.' }, 500);
     });

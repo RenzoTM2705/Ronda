@@ -17,3 +17,12 @@ export function getRoute(pathname: string): RouteName {
 
     return routes[normalized] ?? 'notFound';
 }
+
+/** Only allow same-origin relative redirects to prevent open redirects. */
+export function safeNext(value: string | null): string {
+    if (!value || !value.startsWith('/') || value.startsWith('//')) {
+        return '/dashboard';
+    }
+
+    return value;
+}

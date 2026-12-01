@@ -7,3 +7,4 @@ export { Input } from './Input';
 export { LinkButton } from './LinkButton';
 export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';
+export { Textarea } from './Textarea';
