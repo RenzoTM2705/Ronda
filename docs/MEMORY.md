@@ -39,7 +39,7 @@
 - Priorizar frontend de alta calidad sin descuidar funcionamiento real.
 
 ## Estado
-- Fase: Fase 1 cerrada; Fase 2 completada en local (landing + dashboard + routing).
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, D-001…D-028.
-- Próximo: Fase 3 (intercambios + invitaciones).
+- Fase: Fase 1 cerrada; Fase 2 + Fase 3 completadas en local.
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3, D-001…D-028.
+- Próximo: Fase 4 (preferencias + wishlist).
 - Bloqueos: ninguno para desarrollar. Producción pendiente. Deuda: P-002, P-006, P-007, P-008.

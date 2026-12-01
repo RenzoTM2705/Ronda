@@ -43,11 +43,12 @@ Tablas de autenticación ya implementadas (Better Auth + Drizzle, migración `se
 - `account` — credenciales (`providerId = 'credential'`, hash de contraseña), FK a `user`.
 - `verification` — reservada para futuras verificaciones; no se usa en V1.
 
-Entidades de dominio previstas (fases 3–5, aún no creadas):
-- `events`
-- `event_settings`
-- `event_participants`
-- `event_invitations`
+Tablas de dominio Fase 3 implementadas (migración `server/migrations/0001_*.sql`):
+- `events` — `uuid`, organizador, nombre, descripción, fecha, presupuesto (céntimos), moneda, reglas, `status` (`draft|open|closed|drawn|completed|cancelled`), timestamps.
+- `event_participants` — `eventId`, `userId`, `role` (`organizer|participant`), `UNIQUE(event_id, user_id)`.
+- `event_invitations` — `eventId`, `token_hash` (SHA-256, único), `created_by`, `expires_at`, `revoked_at`. El token en claro no se persiste.
+
+Entidades de dominio previstas (fases 4–5, aún no creadas):
 - `participant_preferences`
 - `wishlists`
 - `wishlist_items`
@@ -115,10 +116,12 @@ Estructura real en `src/`:
 - `src/services`: cliente de API.
 - `src/hooks`, `src/lib`, `src/styles`, `src/assets`.
 
-Rutas (Fase 2):
+Rutas (Fase 2 + Fase 3):
 - `/` landing pública
 - `/login`, `/register` (alias visual del mismo `AuthPanel`)
 - `/dashboard` protegida (`RequireAuth`)
+- `/events/new`, `/events/:id`, `/events/:id/edit` protegidas
+- `/join/:token` protegida con `?next=` seguro
 - `*` 404
 
 Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-current`, título por página. `vercel.json` reescribe `/(.*)` a `index.html`. Si las fases posteriores necesitan parámetros (`/events/:id`) o loaders, migrar a React Router con aprobación.

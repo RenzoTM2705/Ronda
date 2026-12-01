@@ -48,7 +48,7 @@ Estados: **APROBADA**, **APROBADA PARCIAL/CONDICIONADA**, **PENDIENTE**, **DESCA
 | ID | Decisión | Estado / detalle |
 |---|---|---|
 | D-027 | Solución de auth V1 | **APROBADA:** **Better Auth + username plugin**, sesiones en PostgreSQL Supabase vía adapter oficial. Password con `scrypt`/bcrypt interno de Better Auth. `email` opcional nullable (D-023), nunca identificador de login. Sin OAuth. Sin recuperación en V1 (D-024). Rate limiting añadido por nosotros. |
-| D-028 | Registro sin email sobre Better Auth | **APROBADA PARCIAL/CONDICIONADA (derivada de D-008/D-022/D-023/D-027):** Better Auth exige `email` en su endpoint de registro, así que RONDA añade `POST /api/auth/sign-up/username`. Reutiliza el hash de contraseña, `linkAccount`, `createSession` y `setSessionCookie` de Better Auth; no reimplementa criptografía ni sesiones. `email` se guarda como `NULL` y nunca se usa para login. No se usan correos ficticios. **Pendiente de confirmación del propietario al revisar el cambio** y de revisar el endpoint al actualizar Better Auth. |
+| D-028 | Registro sin email sobre Better Auth | **APROBADA:** Better Auth exige `email` en su endpoint de registro, así que RONDA añade `POST /api/auth/sign-up/username`. Reutiliza el hash de contraseña, `linkAccount`, `createSession` y `setSessionCookie` de Better Auth; no reimplementa criptografía ni sesiones. `email` se guarda como `NULL` y nunca se usa para login. No se usan correos ficticios. Revisar el endpoint al actualizar Better Auth. |
 
 ## Descartadas para V1
 - IA para sugerencias de regalos.
