@@ -4,5 +4,6 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { Input } from './Input';
+export { LinkButton } from './LinkButton';
 export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';

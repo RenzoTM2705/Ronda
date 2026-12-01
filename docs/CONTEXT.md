@@ -54,7 +54,7 @@ Ninguno bloquea la V1.
 5. **P-008 — Entorno de producción:** falta crear Supabase, definir secretos en Render y confirmar orígenes de Vercel (Fase 7).
 
 ## Estado del proyecto
-- Fase: **Fase 1 cerrada en local** (fundaciones backend + auth + DB + base frontend).
-- Hecho: monorepo pnpm, frontend compila, tokens del Design System, backend Hono, esquema Drizzle migrado, registro/login/logout probados, D-001…D-028.
-- Próximo: Fase 2 — landing y dashboard.
-- Bloqueos: ninguno para desarrollar; para producción faltan credenciales de Supabase y variables de Render (Fase 7).
+- Fase: **Fase 1 cerrada**; **Fase 2 completada en local** (landing + dashboard + routing).
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, landing responsive, dashboard, D-001…D-028.
+- Próximo: Fase 3 — intercambios e invitaciones.
+- Bloqueos: ninguno para desarrollar. Producción pendiente (Fase 7); credenciales de Supabase ya disponibles.

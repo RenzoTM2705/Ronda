@@ -1,16 +1,18 @@
 # QUALITY_CHECKLIST.md — RONDA
 
 ## Funcionalidad
-- [ ] Rutas y navegación funcionan (una sola pantalla en Fase 1).
+- [x] Rutas y navegación funcionan (`/`, `/login`, `/register`, `/dashboard`, 404).
 - [x] Botones y enlaces tienen acciones reales (auth).
 - [x] Formularios validan y muestran errores globales.
-- [x] Loading, error, éxito y disabled implementados en auth.
+- [x] Loading, vacío, error, éxito y disabled implementados.
 - [x] Se evita doble envío.
-- [ ] 404 y retorno funcionan.
+- [x] 404 y retorno funcionan.
 - [x] No hay contenido ficticio presentado como real.
 
 ## Flujos RONDA
 - [x] Registro/login y cierre de sesión.
+- [x] Landing pública responsive.
+- [x] Dashboard protegido con estado vacío.
 - [ ] Crear y editar intercambio.
 - [ ] Copiar/compartir invitación.
 - [ ] Revocar invitación.
