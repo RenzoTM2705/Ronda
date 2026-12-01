@@ -1,0 +1,48 @@
+# QUALITY_CHECKLIST.md — RONDA
+
+## Funcionalidad
+- [ ] Rutas y navegación funcionan (una sola pantalla en Fase 1).
+- [x] Botones y enlaces tienen acciones reales (auth).
+- [x] Formularios validan y muestran errores globales.
+- [x] Loading, error, éxito y disabled implementados en auth.
+- [x] Se evita doble envío.
+- [ ] 404 y retorno funcionan.
+- [x] No hay contenido ficticio presentado como real.
+
+## Flujos RONDA
+- [x] Registro/login y cierre de sesión.
+- [ ] Crear y editar intercambio.
+- [ ] Copiar/compartir invitación.
+- [ ] Revocar invitación.
+- [ ] Incorporar participante.
+- [ ] Completar preferencias.
+- [ ] Cerrar inscripciones manualmente.
+- [ ] Ejecutar sorteo manual.
+- [ ] Consultar revelación propia.
+- [ ] Comprobar que organizador y participantes no pueden consultar resultados ajenos.
+
+## Diseño y responsive
+- [ ] Sigue `docs/DESIGN_SYSTEM.md`.
+- [ ] Landing, dashboard y revelación tienen jerarquía coherente.
+- [ ] Móvil, tablet y escritorio probados.
+- [ ] Sin overflow ni contenido cortado.
+- [ ] Skeletons y feedback adecuados.
+- [ ] Recursos optimizados y carga diferida donde convenga.
+
+## Accesibilidad
+- [ ] Navegación por teclado y foco visible.
+- [ ] HTML semántico.
+- [ ] Inputs con labels y errores accesibles.
+- [ ] Contraste suficiente, objetivo WCAG 2.2 AA.
+- [ ] Alt útil y decorativos con alt vacío.
+- [ ] No depender solo del color.
+- [ ] `prefers-reduced-motion`.
+- [ ] 3D con alternativa accesible.
+
+## Calidad técnica
+- [x] Lint/typecheck/tests/build ejecutados.
+- [x] Consola sin errores relevantes (auth probada por HTTP).
+- [ ] Requests sin fallos inesperados (verificar en navegador).
+- [x] Sin secretos en bundle/repositorio.
+- [x] No se añadieron dependencias no aprobadas (Better Auth, Drizzle, postgres).
+- [x] Diff revisado.
