@@ -1,0 +1,43 @@
+/* RONDA — Design Tokens (fuente: docs/DESIGN_SYSTEM.md) */
+@theme {
+    /* Paleta aprobada */
+    --color-background: #101712;
+    --color-surface: #1d2b22;
+    --color-primary: #8daf91;
+    --color-accent: #d5b878;
+    --color-text: #f1efe8;
+
+    /* Derivados semánticos (contraste a verificar en Fase 2) */
+    --color-surface-raised: #24352a;
+    --color-text-muted: #b8c4ba;
+    --color-text-subtle: #8a978d;
+    --color-border: #2f4436;
+    --color-border-strong: #3d5647;
+
+    --color-primary-hover: #9dc0a1;
+    --color-primary-active: #7d9f81;
+
+    --color-accent-hover: #e0c489;
+    --color-accent-active: #c7a961;
+
+    --color-focus-ring: #d5b878;
+
+    --color-success: #8daf91;
+    --color-warning: #d5b878;
+    --color-error: #d97a7a;
+    --color-error-surface: #3a1f1f;
+
+    /* Tipografía */
+    --font-heading: 'Space Grotesk', 'Sora', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+
+    /* Radios */
+    --radius-sm: 0.375rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+
+    /* Sombras suaves */
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.25);
+}

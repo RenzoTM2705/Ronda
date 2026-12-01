@@ -1,0 +1,24 @@
+# RONDA
+
+Cada encuentro tiene su historia.
+
+Plataforma para crear y compartir experiencias privadas. V1: Amigo Secreto.
+
+## Estado
+Fase 0b — esqueleto del repo. Sin auth, sin sorteo, sin lógica de negocio.
+
+## Stack
+React · TypeScript · Vite · Tailwind CSS · Motion · React Hook Form · Zod · TanStack Query · pnpm
+
+R3F/Drei se añaden en Fase 6.
+
+## Scripts
+- `pnpm dev`
+- `pnpm build`
+- `pnpm preview`
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm test`
+
+## Documentación
+Ver `AGENTS.md`, `PROJECT_BRIEF.md`, `CONTEXT.md`, `DECISIONS.md`, `MEMORY.md`, `TASK.md` y `docs/`.
