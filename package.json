@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@9.12.0",
   "engines": {
-    "node": ">=20.11.0"
+    "node": ">=20.12.0"
   },
   "scripts": {
     "dev": "vite",
@@ -13,15 +13,24 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:dev": "pnpm --filter @ronda/server dev",
+    "api:build": "pnpm --filter @ronda/server build",
+    "api:start": "pnpm --filter @ronda/server start",
+    "api:typecheck": "pnpm --filter @ronda/server typecheck",
+    "api:lint": "eslint server --max-warnings=0",
+    "api:smoke": "node server/scripts/smoke-auth.mjs",
+    "db:generate": "pnpm --filter @ronda/server db:generate",
+    "db:migrate": "pnpm --filter @ronda/server db:migrate"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.7",
+    "better-auth": "1.7.29",
     "motion": "^11.15.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.2",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

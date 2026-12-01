@@ -1,0 +1,141 @@
+# ARCHITECTURE — RONDA
+
+## 1. Principios
+- Monolito modular: evitar microservicios para la V1.
+- Separación por dominios funcionales.
+- Seguridad y autorización server-side.
+- Datos mínimos y permisos explícitos.
+- Frontend desacoplado de reglas privilegiadas.
+- Evolución futura por módulos, sin implementar otros tipos de evento ahora.
+
+## 2. Stack aprobado
+- React + TypeScript + Vite.
+- Tailwind CSS.
+- Motion.
+- React Three Fiber + Drei, solo si aporta valor (landing/revelación, D-018).
+- React Hook Form + Zod.
+- TanStack Query.
+- Zustand solo para estado global de UI que realmente lo requiera.
+- Supabase PostgreSQL.
+- Supabase Storage solo si se requieren archivos.
+- Vercel para frontend.
+- Render Web Service (Node 20+, Hono) para backend (D-026).
+- Better Auth + username plugin para autenticación (D-027).
+- pnpm con workspace (`server/` como package).
+
+Versiones fijadas en `package.json`; no actualizar sin aprobación.
+
+## 3. Módulos conceptuales
+- Identity: autenticación, sesiones y recuperación.
+- Users: perfil global.
+- Events: entidad general del intercambio.
+- Participants: relación usuario-intercambio.
+- Invitations: invitaciones y tokens.
+- Permissions: reglas de acceso.
+- GiftExchange: preferencias, wishlist, sorteo y asignaciones.
+
+En V1, `Events` se usa únicamente para Amigo Secreto. Evitar construir abstracciones genéricas prematuras.
+
+## 4. Modelo de datos
+Tablas de autenticación ya implementadas (Better Auth + Drizzle, migración `server/migrations/0000_*.sql`):
+- `user` — `id` (UUID), `name`, `email` nullable, `emailVerified`, `image`, `username` único, timestamps.
+- `session` — token único, expiración, IP/user-agent, FK a `user` con `ON DELETE CASCADE`.
+- `account` — credenciales (`providerId = 'credential'`, hash de contraseña), FK a `user`.
+- `verification` — reservada para futuras verificaciones; no se usa en V1.
+
+Entidades de dominio previstas (fases 3–5, aún no creadas):
+- `events`
+- `event_settings`
+- `event_participants`
+- `event_invitations`
+- `participant_preferences`
+- `wishlists`
+- `wishlist_items`
+- `draws`
+- `gift_assignments`
+- `audit_logs`
+
+Relaciones y columnas exactas se definen tras validar autenticación y políticas. Usar UUID, FK, UNIQUE, NOT NULL, CHECK e índices según consultas reales.
+
+Restricciones mínimas:
+- Un usuario no participa dos veces en el mismo evento.
+- Una asignación por participante en un sorteo válido.
+- Un destinatario no puede repetirse dentro del mismo sorteo.
+- No autoasignación.
+- Las asignaciones no son consultables por el organizador.
+- Las invitaciones deben ser revocables y tener expiración.
+- El organizador puede ser participante del mismo evento; el sorteo valida reglas del evento (D-015).
+
+## 5. Seguridad del sorteo
+- Ejecutar algoritmo en entorno server-side confiable.
+- Validar estado del evento y permisos del organizador.
+- Validar cantidad y restricciones de participantes.
+- Calcular una permutación válida sin autoasignaciones.
+- Verificar unicidad de origen/destino y todas las restricciones.
+- Persistir sorteo y asignaciones en una transacción/operación atómica.
+- Evitar devolver la lista de asignaciones al organizador.
+- Consultar la asignación mediante una operación que verifica identidad del participante.
+- Registrar evento de auditoría sin registrar destinatarios en logs accesibles al organizador.
+- Backend privilegiado (D-019): función SQL `SECURITY DEFINER` + endpoint server-side fino. El organizador no tiene `SELECT` sobre `gift_assignments`.
+- Proteger reintentos y doble ejecución (idempotencia/lock).
+- Re-sorteo (D-016): permitido antes de revelación, prohibido después, idempotente por `draw_id`.
+
+No confiar en el cliente para elegir participantes, destinatarios, roles o estado del sorteo.
+
+## 6. Invitaciones y enlaces privados
+Distinguir:
+1. Enlace de invitación a un evento: permite solicitar/incorporarse a un intercambio según estado y reglas.
+2. Enlace de acceso a cuenta: equivale a una credencial de autenticación y tiene riesgo mucho mayor.
+
+Para ambos: token criptográficamente aleatorio, hash almacenado, alcance mínimo, expiración, revocación, uso limitado cuando corresponda, HTTPS y no incluir token en logs/analytics. Enlace de acceso a cuenta: **APROBADA PARCIAL/CONDICIONADA (D-021).** No se implementa en el flujo base. Solo se evaluará si el proyecto avanza bastante y P-001/P-006 están resueltas; requiere nueva aprobación explícita.
+
+## 7. Autenticación
+Resuelta con **Better Auth + username plugin** (D-027) y **registro sin email** mediante endpoint propio (D-028).
+
+Flujo implementado:
+1. `POST /api/auth/sign-up/username` valida `username`, `name` y `password`, comprueba disponibilidad, crea el usuario con `email = NULL`, vincula la cuenta `credential` con el hash de Better Auth y crea la sesión.
+2. `POST /api/auth/sign-in/username` lo gestiona Better Auth; no requiere email.
+3. `GET /api/auth/get-session` y `POST /api/auth/sign-out` gestionan la sesión.
+4. `GET /api/me` demuestra la protección server-side.
+
+Garantías:
+- Hash de contraseña mediante Better Auth (no hashes caseros).
+- Sesiones en PostgreSQL, cookie `HttpOnly`, `SameSite=Lax`, `Secure` en producción, 30 días con refresco diario.
+- Rate limiting en memoria (60 req/min global; 10/min login; 5/min registro) — P-007 si escala.
+- CORS con orígenes explícitos y `credentials: true`.
+- Validación de entorno al arrancar; en producción exige HTTPS y secreto no placeholder.
+
+No se usan correos ficticios, contraseñas en texto plano ni autenticación solo frontend.
+
+## 8. Frontend
+Estructura sugerida, ajustar al repo:
+- `src/app`: providers, routing y configuración.
+- `src/features/auth`
+- `src/features/dashboard`
+- `src/features/events`
+- `src/features/participants`
+- `src/features/gift-exchange`
+- `src/components`: componentes compartidos.
+- `src/services`: clientes de datos/API.
+- `src/hooks`
+- `src/styles`
+- `src/assets`
+
+No crear carpetas vacías ni forzar esta estructura si el repo ya tiene una organización coherente.
+
+## 9. Operación
+- `.env.example` sin secretos.
+- Validación de configuración al arrancar.
+- Migraciones versionadas y revisadas.
+- RLS y pruebas de autorización cuando el acceso directo a tablas lo requiera.
+- Logs sin tokens, contraseñas ni asignaciones.
+- Rate limiting para login, invitaciones y sorteo.
+- Backups y plan de rollback antes de datos reales.
+
+### Cookies en producción (SameSite=Lax)
+Las cookies de sesión usan `SameSite=Lax` (D-026). El navegador solo las envía en peticiones cross-site si frontend y API comparten el mismo sitio registrable. Por tanto, el despliegue debe cumplir una de estas opciones:
+
+1. **Subdominios del mismo dominio** (recomendado): `app.dominio.com` + `api.dominio.com` (Vercel + Render con dominio propio).
+2. **Proxy same-origin en Vercel:** reescribir `/api/*` hacia Render para que el navegador vea un único origen.
+
+No cambiar a `SameSite=None` sin nueva aprobación, porque modifica D-026 y amplía la exposición CSRF. Verificar el flujo real en navegador tras desplegar (el smoke test por HTTP no evalúa SameSite).

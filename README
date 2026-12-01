@@ -1,24 +1,105 @@
 # RONDA
 
-Cada encuentro tiene su historia.
+> Cada encuentro tiene su historia.
 
-Plataforma para crear y compartir experiencias privadas. V1: Amigo Secreto.
-
-## Estado
-Fase 0b — esqueleto del repo. Sin auth, sin sorteo, sin lógica de negocio.
+RONDA es una plataforma para crear y compartir intercambios de regalos privados. La V1 implementa únicamente Amigo Secreto.
 
 ## Stack
-React · TypeScript · Vite · Tailwind CSS · Motion · React Hook Form · Zod · TanStack Query · pnpm
 
-R3F/Drei se añaden en Fase 6.
+- **Frontend:** React + TypeScript + Vite, Tailwind CSS, TanStack Query.
+- **Backend:** Hono en Render (Node 20.12+), Better Auth + username plugin.
+- **Base de datos:** PostgreSQL (Supabase) con Drizzle ORM y migraciones versionadas.
+- **Workspace:** pnpm (`server/` es un package independiente).
+
+## Requisitos
+
+- Node.js >= 20.12
+- pnpm 9 (`corepack enable` si no está disponible)
+- PostgreSQL 16 (local con Docker o Supabase)
+
+## Puesta en marcha
+
+```bash
+pnpm install
+```
+
+Copia los ejemplos de entorno y rellénalos:
+
+```bash
+cp .env.example .env
+cp server/.env.example server/.env
+```
+
+Genera un secreto para `BETTER_AUTH_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### Base de datos local (opcional)
+
+```bash
+docker run -d --name ronda-db \
+  -e POSTGRES_USER=ronda \
+  -e POSTGRES_PASSWORD=ronda \
+  -e POSTGRES_DB=ronda \
+  -p 5433:5432 postgres:16-alpine
+
+# En server/.env:
+# DATABASE_URL=postgresql://ronda:ronda@127.0.0.1:5433/ronda
+
+pnpm db:migrate
+```
+
+### Desarrollo
+
+```bash
+pnpm dev        # frontend en http://localhost:5173
+pnpm api:dev    # API en http://localhost:3001
+```
 
 ## Scripts
-- `pnpm dev`
-- `pnpm build`
-- `pnpm preview`
-- `pnpm lint`
-- `pnpm typecheck`
-- `pnpm test`
 
-## Documentación
-Ver `AGENTS.md`, `PROJECT_BRIEF.md`, `CONTEXT.md`, `DECISIONS.md`, `MEMORY.md`, `TASK.md` y `docs/`.
+| Comando | Descripción |
+|---|---|
+| `pnpm dev` | Frontend en desarrollo |
+| `pnpm build` | Build del frontend |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad del frontend |
+| `pnpm api:dev` / `pnpm api:build` / `pnpm api:start` | Backend |
+| `pnpm api:lint` / `pnpm api:typecheck` | Calidad del backend |
+| `pnpm db:generate` | Genera una migración desde el esquema Drizzle |
+| `pnpm db:migrate` | Aplica migraciones pendientes |
+| `pnpm api:smoke` | Prueba de humo del flujo de auth (API + DB en marcha) |
+
+## Autenticación
+
+- Registro y login con **usuario + contraseña**; el correo no es obligatorio.
+- `POST /api/auth/sign-up/username` — registro (D-028).
+- `POST /api/auth/sign-in/username` — login.
+- `GET /api/auth/get-session` — sesión actual.
+- `POST /api/auth/sign-out` — cierre de sesión.
+- `GET /api/me` — ejemplo de ruta protegida.
+- `GET /health` y `GET /health/db` — salud del servicio.
+
+La recuperación de contraseña queda fuera de V1 (D-024).
+
+## Estructura
+
+```
+src/                 Frontend (app, features, components, services, styles)
+server/              API Hono, auth, esquema Drizzle y migraciones
+docs/                Producto, arquitectura, decisiones y checklists
+```
+
+## Seguridad
+
+- Secretos solo en variables de entorno; `.env` está ignorado.
+- Cookies `HttpOnly`, `SameSite=Lax` y `Secure` en producción.
+- CORS restringido por origen y rate limiting desde el MVP.
+- Validación de entorno al arrancar; en producción exige HTTPS.
+
+> **Producción:** al usar `SameSite=Lax`, frontend y API deben compartir sitio registrable (`app.dominio.com` + `api.dominio.com`) o servirse bajo el mismo origen mediante un proxy en Vercel. Ver `docs/ARCHITECTURE.md` §9.
+
+## Estado
+
+Fase 1 (fundaciones) cerrada en local. Pendiente: crear Supabase, configurar Render/Vercel y desplegar (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

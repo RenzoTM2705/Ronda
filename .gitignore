@@ -5,6 +5,7 @@ node_modules/
 # Build
 dist/
 dist-ssr/
+server/dist/
 *.local
 
 # Env
