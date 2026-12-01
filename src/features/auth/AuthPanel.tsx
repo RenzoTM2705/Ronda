@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
     Alert,
     Button,
@@ -9,7 +9,7 @@ import {
 import { signInWithUsername, signOut, signUpWithUsername } from './actions';
 import { useAuth } from './useAuth';
 
-type Mode = 'signin' | 'signup';
+export type AuthMode = 'signin' | 'signup';
 
 function tabClasses(active: boolean) {
     return [
@@ -20,9 +20,15 @@ function tabClasses(active: boolean) {
     ].join(' ');
 }
 
-export function AuthPanel() {
+export function AuthPanel({
+    initialMode = 'signin',
+    onAuthenticated,
+}: {
+    initialMode?: AuthMode;
+    onAuthenticated?: () => void;
+}) {
     const { user, isLoading, refetch } = useAuth();
-    const [mode, setMode] = useState<Mode>('signin');
+    const [mode, setMode] = useState<AuthMode>(initialMode);
     const [name, setName] = useState('');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -30,6 +36,10 @@ export function AuthPanel() {
     const [notice, setNotice] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSigningOut, setIsSigningOut] = useState(false);
+
+    useEffect(() => {
+        setMode(initialMode);
+    }, [initialMode]);
 
     if (isLoading) {
         return (
@@ -87,7 +97,7 @@ export function AuthPanel() {
         );
     }
 
-    function switchMode(next: Mode) {
+    function switchMode(next: AuthMode) {
         setMode(next);
         setError(null);
         setNotice(null);
@@ -144,6 +154,7 @@ export function AuthPanel() {
 
             setPassword('');
             await refetch();
+            onAuthenticated?.();
         } catch (cause) {
             setError(
                 cause instanceof Error

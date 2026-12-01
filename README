@@ -83,6 +83,18 @@ pnpm api:dev    # API en http://localhost:3001
 
 La recuperación de contraseña queda fuera de V1 (D-024).
 
+## Rutas (frontend)
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Landing pública |
+| `/login` | Entrar con usuario + contraseña |
+| `/register` | Crear cuenta (sin correo) |
+| `/dashboard` | Panel protegido |
+| `*` | 404 |
+
+`vercel.json` incluye rewrite SPA.
+
 ## Estructura
 
 ```
@@ -102,4 +114,4 @@ docs/                Producto, arquitectura, decisiones y checklists
 
 ## Estado
 
-Fase 1 (fundaciones) cerrada en local. Pendiente: crear Supabase, configurar Render/Vercel y desplegar (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.
+Fase 1 (fundaciones) y Fase 2 (landing + dashboard) cerradas en local. Base de datos aplicada en Supabase. Pendiente: configurar Render/Vercel y desplegar (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

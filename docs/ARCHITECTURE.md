@@ -108,20 +108,20 @@ Garantías:
 No se usan correos ficticios, contraseñas en texto plano ni autenticación solo frontend.
 
 ## 8. Frontend
-Estructura sugerida, ajustar al repo:
-- `src/app`: providers, routing y configuración.
-- `src/features/auth`
-- `src/features/dashboard`
-- `src/features/events`
-- `src/features/participants`
-- `src/features/gift-exchange`
-- `src/components`: componentes compartidos.
-- `src/services`: clientes de datos/API.
-- `src/hooks`
-- `src/styles`
-- `src/assets`
+Estructura real en `src/`:
+- `src/app`: providers, `App`, **router ligero** (`router.ts`, `Link`, `routes`).
+- `src/features/auth`, `src/features/landing`, `src/features/dashboard`, `src/features/not-found`.
+- `src/components`: `ui` reutilizables, `layout`, `brand`, `Link`, iconos.
+- `src/services`: cliente de API.
+- `src/hooks`, `src/lib`, `src/styles`, `src/assets`.
 
-No crear carpetas vacías ni forzar esta estructura si el repo ya tiene una organización coherente.
+Rutas (Fase 2):
+- `/` landing pública
+- `/login`, `/register` (alias visual del mismo `AuthPanel`)
+- `/dashboard` protegida (`RequireAuth`)
+- `*` 404
+
+Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-current`, título por página. `vercel.json` reescribe `/(.*)` a `index.html`. Si las fases posteriores necesitan parámetros (`/events/:id`) o loaders, migrar a React Router con aprobación.
 
 ## 9. Operación
 - `.env.example` sin secretos.

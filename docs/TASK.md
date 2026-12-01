@@ -1,46 +1,42 @@
 # TASK.md — Tarea activa
 
 ## Tarea
-Fase 1 — Fundaciones: backend Hono + Supabase PostgreSQL, esquema Better Auth con Drizzle, autenticación username/password sin email, y base del frontend (cliente API, cliente de auth y componentes UI).
+Fase 2 — Landing y dashboard: landing pública responsive, registro/login, dashboard vacío con datos reales, navegación cliente y estados de carga/error/vacío.
 
 ## Estado
-**COMPLETADA en local (2026-12-01).** Pendiente de validación contra el proyecto real de Supabase y de despliegue en Render (Fase 7).
-
-## Objetivo
-Dejar una base ejecutable y verificada sobre la que construir landing, dashboard e intercambios, sin secretos en el repo y sin debilitar las decisiones D-008, D-022, D-023, D-024, D-026 y D-027.
+**COMPLETADA en local (2026-12-01), pendiente de revisión visual en navegador.** Sobre Fase 1 cerrada.
 
 ## Entregado
-- `server/` como package pnpm: Hono, CORS restringido, security headers, body limit, `/health`, `/health/db`, `/api/auth/*`, `/api/me`.
-- Validación de entorno al arrancar (`server/src/env.ts`) con comprobaciones extra en producción (HTTPS, secreto no placeholder).
-- Cliente PostgreSQL (`postgres`) + Drizzle ORM y esquema Better Auth (`user`, `session`, `account`, `verification`), con `email` nullable.
-- Migración versionada `server/migrations/0000_*.sql` generada con drizzle-kit.
-- Better Auth + username plugin, cookies `HttpOnly`/`SameSite=Lax`/`Secure` en producción, rate limiting en memoria y sesión de 30 días.
-- Endpoint `POST /api/auth/sign-up/username` (D-028) para registro sin email, reutilizando el hash, la vinculación de cuenta y la sesión de Better Auth.
-- Frontend: `src/lib/env.ts`, `src/services/api.ts`, `src/features/auth/*`, `src/components/ui/*` y `HomePlaceholder` con registro/login/logout reales.
-- Script de humo `server/scripts/smoke-auth.mjs` (`pnpm api:smoke`).
+- Router ligero sin dependencias (`src/app/router.ts`, `src/components/Link.tsx`): historia del navegador, `Link`, enfoque y scroll por ruta, `aria-current`.
+- Rutas: `/` (landing), `/login`, `/register`, `/dashboard`, `*` (404). `RequireAuth` redirige a `/login`.
+- `vercel.json` con rewrite SPA para Vercel.
+- Landing (`src/features/landing/LandingPage.tsx`): hero, flujo en 3 pasos, privacidad, CTA, navegación responsive con menú móvil, movimiento con `prefers-reduced-motion`.
+- Auth (`src/features/auth/AuthPage.tsx`): `/login` y `/register`, reutiliza `AuthPanel`, redirige al panel si ya hay sesión, redirige a `/dashboard` tras registro/login.
+- Dashboard (`src/features/dashboard/DashboardPage.tsx`): saludo, datos reales de cuenta, estado vacío, logout, sin controles ficticios.
+- Layout reutilizable: `SiteHeader`, `SiteFooter`, `PageLoader`, `LinkButton`, iconos.
+- Título por página, skip link, foco en `main`, `aria-current`, responsive mobile-first.
+- Fase 1 verificada contra **Supabase RondaDB**: `pnpm db:migrate` aplicada y `pnpm api:smoke` OK. `server/.env` (gitignored) apunta al pooler.
 
 ## Verificación ejecutada
-- `pnpm api:typecheck`, `pnpm api:lint`, `pnpm api:build`: verdes.
-- `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`: verdes.
-- PostgreSQL 16 en Docker, `pnpm db:migrate`: aplicada.
-- `pnpm api:smoke` contra API + DB reales: registro, cookie de sesión, `/api/me`, logout, login, duplicado 422 y contraseña incorrecta 401.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`: verdes (9 tests).
+- `pnpm db:migrate` contra Supabase: aplicada.
+- `pnpm api:smoke` contra API + Supabase: registro, sesión, logout, login, 422, 401.
 
-## Criterios de aceptación
-- [x] El backend arranca y responde `/health`.
-- [x] La migración crea el esquema de auth sin errores.
-- [x] Registro y login por username funcionan sin email.
-- [x] La sesión persiste en cookie y se revoca al cerrar sesión.
-- [x] Frontend compila, pasa lint/tests y muestra estados de carga/error/éxito.
-- [x] Sin secretos en el repositorio; `.env` ignorado y `.env.example` con placeholders.
+## Criterios de aceptación (gate Fase 2)
+- [x] Landing responsive sin overflow ni claims inventados.
+- [x] Registro/login funcionales; sin correo obligatorio.
+- [x] Dashboard protegido, estado vacío y datos reales.
+- [x] Navegación principal y 404; estados de carga/error.
+- [ ] Revisión visual en navegador en móvil, tablet y escritorio (pendiente de probar por el usuario).
+- [x] Sin secretos en el repositorio; `server/.env` ignorado.
 
-## Pendiente de terceros
-- Crear proyecto Supabase y facilitar `DATABASE_URL` (pooler, `sslmode=require`).
-- Definir `BETTER_AUTH_SECRET` de producción y los orígenes exactos de Vercel.
-- Aprobar/confirmar D-028 (registro sin email sobre Better Auth) al revisar el cambio.
-- Decidir despliegue para `SameSite=Lax`: subdominios del mismo dominio o proxy same-origin en Vercel (ver ARCHITECTURE §9).
+## Pendiente
+- Fase 3 — crear intercambios. La creación no tiene botón activo aún (se marca «próximamente»).
+- D-028 pendiente de confirmación del propietario.
+- Despliegue en Vercel/Render (Fase 7); ver nota de `SameSite=Lax` en `ARCHITECTURE.md` §9.
 
 ## Siguiente tarea recomendada
-Fase 2 — Landing y dashboard: sustituir el placeholder por la landing pública, rutas protegidas y primer dashboard vacío, manteniendo el flujo de auth ya probado.
+Fase 3 — Intercambios e invitaciones: esquema `events` + `event_participants`, crear/editar intercambio y enlace privado, manteniendo `/dashboard` real.
 
-## Fuera de alcance
-Invitaciones, intercambios, preferencias, wishlist, sorteo, revelación, 3D y despliegue (fases 3–7).
+## Siguiente rama sugerida
+`fase-2/landing-dashboard` para estos cambios.
