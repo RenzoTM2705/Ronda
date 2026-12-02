@@ -326,3 +326,82 @@ export const wishlistItems = pgTable(
 export type ParticipantPreferences = typeof participantPreferences.$inferSelect;
 export type Wishlist = typeof wishlists.$inferSelect;
 export type WishlistItem = typeof wishlistItems.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// RONDA domain — Fase 5: sorteo seguro y asignaciones privadas.
+// ---------------------------------------------------------------------------
+
+/**
+ * A draw is immutable once created. Re-draws mark the previous active draw as
+ * superseded instead of mutating it. `id` is the client idempotency key so a
+ * retried request cannot create a second draw.
+ */
+export const draws = pgTable(
+    'draws',
+    {
+        id: uuid('id').primaryKey(),
+        eventId: uuid('event_id')
+            .notNull()
+            .references(() => events.id, { onDelete: 'cascade' }),
+        createdBy: text('created_by')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        participantCount: integer('participant_count').notNull(),
+        algorithmVersion: text('algorithm_version').notNull().default('v1'),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+        supersededAt: timestamp('superseded_at', { withTimezone: true }),
+    },
+    (table) => [
+        index('draws_event_id_idx').on(table.eventId),
+        uniqueIndex('draws_one_active_per_event_idx')
+            .on(table.eventId)
+            .where(sql`${table.supersededAt} is null`),
+    ],
+);
+
+/**
+ * Assignments are never returned by dashboard or organizer endpoints. Only a
+ * dedicated participant endpoint (Fase 6) will read the caller's own row.
+ * RLS is enabled with no policies in the migration as defence in depth for
+ * direct Supabase/PostgREST access.
+ */
+export const giftAssignments = pgTable(
+    'gift_assignments',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        drawId: uuid('draw_id')
+            .notNull()
+            .references(() => draws.id, { onDelete: 'cascade' }),
+        giverId: text('giver_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        recipientId: text('recipient_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        revealedAt: timestamp('revealed_at', { withTimezone: true }),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+    },
+    (table) => [
+        uniqueIndex('gift_assignments_draw_giver_idx').on(
+            table.drawId,
+            table.giverId,
+        ),
+        uniqueIndex('gift_assignments_draw_recipient_idx').on(
+            table.drawId,
+            table.recipientId,
+        ),
+        index('gift_assignments_draw_id_idx').on(table.drawId),
+        index('gift_assignments_recipient_id_idx').on(table.recipientId),
+        check(
+            'gift_assignments_no_self_check',
+            sql`${table.giverId} <> ${table.recipientId}`,
+        ),
+    ],
+);
+
+export type Draw = typeof draws.$inferSelect;
+export type GiftAssignment = typeof giftAssignments.$inferSelect;

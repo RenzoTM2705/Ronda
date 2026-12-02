@@ -23,7 +23,8 @@
     "db:generate": "pnpm --filter @ronda/server db:generate",
     "db:migrate": "pnpm --filter @ronda/server db:migrate",
     "api:smoke:events": "node server/scripts/smoke-events.mjs",
-    "api:smoke:preferences": "node server/scripts/smoke-preferences.mjs"
+    "api:smoke:preferences": "node server/scripts/smoke-preferences.mjs",
+    "api:smoke:draw": "node server/scripts/smoke-draw.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.7",

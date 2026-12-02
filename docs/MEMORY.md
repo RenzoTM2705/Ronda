@@ -12,7 +12,7 @@
 - Re-sorteo permitido antes de revelación; prohibido después (D-016).
 - Wishlist integrada a V1 (D-017).
 - 3D en V1 con fallback 2D (D-018).
-- Backend del sorteo: `SECURITY DEFINER` + endpoint fino (D-019).
+- Backend del sorteo: `SECURITY DEFINER` + endpoint fino (D-019); implementado con `ronda_perform_draw`, RLS y `REVOKE`.
 - Stack: Vite + React + TS + Tailwind + Motion + R3F/Drei + RHF/Zod + TanStack Query + Zustand (si aplica) + Supabase PostgreSQL + pnpm.
 - **Hosting: Vercel (frontend) + Render (backend) + Supabase (DB) — D-026.**
 - **Auth V1: Better Auth + username plugin (D-027).** username + password. Email opcional solo formato (D-023). Sin OAuth. Sin recuperación (D-024).
@@ -40,7 +40,7 @@
 - Priorizar frontend de alta calidad sin descuidar funcionamiento real.
 
 ## Estado
-- Fase: Fase 1 cerrada; Fase 2, Fase 3 y Fase 4 completadas en local.
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3 + Fase 4, D-001…D-029.
-- Próximo: Fase 5 (sorteo seguro y asignaciones).
+- Fase: Fase 1 cerrada; Fases 2, 3, 4 y 5 completadas en local.
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3 + Fase 4 + Fase 5, D-001…D-029.
+- Próximo: Fase 6 (revelación propia y pulido).
 - Bloqueos: ninguno para desarrollar. Producción pendiente. Deuda: P-002, P-006, P-007, P-008.

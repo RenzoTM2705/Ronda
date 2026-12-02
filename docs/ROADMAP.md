@@ -54,6 +54,8 @@
 
 **Gate bloqueante:** no revelar ni desplegar si el organizador puede obtener asignaciones o si un participante puede consultar la de otro.
 
+**Estado:** completada en local (2026-12-01); sorteo atómico, idempotencia, bloqueo tras revelación y smoke de privacidad verdes. Pendiente revisión visual.
+
 ## Fase 6 — Revelación y pulido frontend
 - Experiencia de revelación.
 - 3D incluido en V1 (D-018) con fallback 2D obligatorio y gate de rendimiento medido en móvil de gama media.

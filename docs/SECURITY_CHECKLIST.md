@@ -29,20 +29,20 @@
 
 ## Datos y permisos
 - [x] Validación y autorización server-side (auth, eventos, invitaciones, preferencias y wishlist).
-- [ ] RLS habilitada y probada donde aplique.
+- [x] RLS habilitada y probada donde aplique (`draws` y `gift_assignments`; el resto de tablas solo se accede desde el backend con credenciales privilegiadas).
 - [x] Mínimo privilegio (sin claves privilegiadas en frontend).
-- [x] IDs no sustituyen autorización (probado con IDs ajenos en Fases 3–4).
+- [x] IDs no sustituyen autorización (probado con IDs ajenos en Fases 3–5).
 - [x] Wishlist accesible solo para su dueño o cuando la visibilidad elegida lo permite.
 - [x] Campos editables permitidos explícitamente (registro: username, name, password).
 - [x] No devolver información privada innecesaria en auth.
 
 ## Privacidad crítica de Amigo Secreto
-- [ ] Organizador no obtiene asignaciones individuales.
-- [ ] Participante solo obtiene su propia asignación.
-- [ ] Las asignaciones no se descargan todas al frontend.
-- [ ] No se exponen en payloads del dashboard, logs, errores, cachés ni telemetría.
-- [ ] La animación de revelación no constituye control de acceso.
-- [ ] Pruebas negativas de autorización automatizadas.
+- [x] Organizador no obtiene asignaciones individuales.
+- [ ] Participante solo obtiene su propia asignación (ruta de revelación en Fase 6).
+- [x] Las asignaciones no se descargan todas al frontend.
+- [x] No se exponen en payloads del dashboard, logs, errores, cachés ni telemetría.
+- [ ] La animación de revelación no constituye control de acceso (Fase 6).
+- [x] Pruebas negativas de autorización automatizadas (smoke de sorteo).
 
 ## Entradas y abuso
 - [x] Límites de longitud y validación de todos los campos (Zod + body limit 32 KB).

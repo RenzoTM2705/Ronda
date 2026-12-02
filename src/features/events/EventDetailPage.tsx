@@ -7,6 +7,7 @@ import { Alert, Badge, Button, Card, EmptyState, LinkButton } from '@/components
 import { ArrowRightIcon, GiftIcon, UsersIcon } from '@/components/icons';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { getEvent, type EventDetail, type EventStatus } from './events-api';
+import { DrawPanel } from './DrawPanel';
 import { InvitationPanel } from './InvitationPanel';
 
 const statusMeta: Record<
@@ -191,6 +192,13 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                             </Card>
                         ) : null}
 
+                        {event.myRole === 'organizer' ? (
+                            <DrawPanel
+                                event={event}
+                                onChanged={() => void load()}
+                            />
+                        ) : null}
+
                         <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
                             <Card>
                                 <div className="flex items-center gap-3">
@@ -265,9 +273,9 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                         </h2>
                                     </div>
                                     <p className="mt-3 text-sm text-text-muted">
-                                        Eres participante de este intercambio.
-                                        Completa tus preferencias y tu wishlist
-                                        para ayudar a quien te regale.
+                                        {event.status === 'drawn'
+                                            ? 'El sorteo ya se ha realizado. Tu asignación se revelará en la siguiente fase y solo tú podrás verla.'
+                                            : 'Eres participante de este intercambio. Completa tus preferencias y tu wishlist para ayudar a quien te regale.'}
                                     </p>
                                     <div className="mt-4">
                                         <LinkButton

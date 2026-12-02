@@ -58,6 +58,8 @@ pnpm dev        # frontend en http://localhost:5173
 pnpm api:dev    # API en http://localhost:3001
 ```
 
+Ambos procesos deben estar en marcha: si la API no está levantada, el navegador mostrará `ERR_CONNECTION_REFUSED` al consultar `/api/auth/get-session`. No es un fallo del frontend; desaparece al iniciar `pnpm api:dev`. En producción, Render mantiene la API activa (si el plan gratuito suspende el servicio, la primera petición puede fallar hasta que despierte).
+
 ## Scripts
 
 | Comando | Descripción |
@@ -70,6 +72,9 @@ pnpm api:dev    # API en http://localhost:3001
 | `pnpm db:generate` | Genera una migración desde el esquema Drizzle |
 | `pnpm db:migrate` | Aplica migraciones pendientes |
 | `pnpm api:smoke` | Prueba de humo del flujo de auth (API + DB en marcha) |
+| `pnpm api:smoke:events` | Prueba de humo de intercambios e invitaciones |
+| `pnpm api:smoke:preferences` | Prueba de humo de preferencias y wishlist |
+| `pnpm api:smoke:draw` | Prueba de humo de cierre y sorteo (requiere `DATABASE_URL`) |
 
 ## Autenticación
 
@@ -91,6 +96,12 @@ La recuperación de contraseña queda fuera de V1 (D-024).
 | `/login` | Entrar con usuario + contraseña |
 | `/register` | Crear cuenta (sin correo) |
 | `/dashboard` | Panel protegido |
+| `/events/new` | Crear intercambio |
+| `/events/:id` | Detalle, invitaciones y sorteo (organizador) |
+| `/events/:id/edit` | Editar intercambio |
+| `/events/:id/preferences` | Preferencias y wishlist propias |
+| `/events/:id/members/:userId/wishlist` | Wishlist compartida con el grupo |
+| `/join/:token` | Incorporarse con invitación |
 | `*` | 404 |
 
 `vercel.json` incluye rewrite SPA.
@@ -114,4 +125,4 @@ docs/                Producto, arquitectura, decisiones y checklists
 
 ## Estado
 
-Fases 1–4 cerradas en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist. Base de datos aplicada en Supabase. Pendiente: sorteo, revelación, configuración de Render/Vercel y despliegue (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.
+Fases 1–5 cerradas en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist y sorteo seguro. Base de datos aplicada en Supabase. Pendiente: revelación, configuración de Render/Vercel y despliegue (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

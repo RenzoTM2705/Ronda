@@ -148,5 +148,13 @@ export const memberIdSchema = z
 export type CreateWishlistItemInput = z.infer<typeof createWishlistItemSchema>;
 export type UpdateWishlistItemInput = z.infer<typeof updateWishlistItemSchema>;
 
+// ------------------------------- Sorteo (Fase 5) ------------------------------
+
+export const performDrawSchema = z.object({
+    drawId: z.string().uuid('Identificador de sorteo inválido.').optional(),
+});
+
+export type PerformDrawInput = z.infer<typeof performDrawSchema>;
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;

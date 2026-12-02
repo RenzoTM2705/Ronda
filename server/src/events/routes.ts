@@ -9,6 +9,7 @@ import {
     eventIdSchema,
     invitationIdSchema,
     memberIdSchema,
+    performDrawSchema,
     preferencesSchema,
     tokenSchema,
     updateEventSchema,
@@ -17,18 +18,21 @@ import {
     wishlistItemIdSchema,
 } from './schemas.js';
 import {
+    closeEvent,
     createEvent,
     createInvitation,
     createMyWishlistItem,
     deleteMyWishlistItem,
     eventDetail,
     findValidInvitation,
+    getDrawSummary,
     getMemberWishlist,
     getMyPreferences,
     getMyWishlist,
     joinEventByToken,
     listEventsForUser,
     listInvitations,
+    performDraw,
     revokeInvitation,
     saveMyPreferences,
     setMyWishlistVisibility,
@@ -91,6 +95,32 @@ eventsRouter.patch('/:id', async (c) => {
     const event = await updateEvent(eventId, c.get('user').id, input);
 
     return c.json({ event });
+});
+
+// --------------------------------- Sorteo ---------------------------------
+
+eventsRouter.post('/:id/close', async (c) => {
+    const eventId = parseEventId(c.req.param('id'));
+    const event = await closeEvent(eventId, c.get('user').id);
+
+    return c.json({ event });
+});
+
+eventsRouter.post('/:id/draw', async (c) => {
+    const eventId = parseEventId(c.req.param('id'));
+    const body = (await readJson(c)) ?? {};
+    const input = parse(performDrawSchema, body);
+    const draw = await performDraw(eventId, c.get('user').id, input);
+
+    // Only draw metadata: never assignments or recipient ids.
+    return c.json({ draw }, 201);
+});
+
+eventsRouter.get('/:id/draw', async (c) => {
+    const eventId = parseEventId(c.req.param('id'));
+    const draw = await getDrawSummary(eventId, c.get('user').id);
+
+    return c.json({ draw });
 });
 
 // ------------------------------- Invitaciones ------------------------------
