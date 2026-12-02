@@ -15,6 +15,8 @@ import { CreateEventPage } from '@/features/events/CreateEventPage';
 import { EditEventPage } from '@/features/events/EditEventPage';
 import { EventDetailPage } from '@/features/events/EventDetailPage';
 import { JoinPage } from '@/features/events/JoinPage';
+import { MemberWishlistPage } from '@/features/events/MemberWishlistPage';
+import { PreferencesPage } from '@/features/events/PreferencesPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 
@@ -72,6 +74,33 @@ function AppRoutes() {
         return (
             <RequireAuth>
                 <EditEventPage eventId={editParams.id} />
+            </RequireAuth>
+        );
+    }
+
+    // Fase 4 — preferencias y wishlist.
+    const preferencesParams = matchPath('/events/:id/preferences', pathname);
+
+    if (preferencesParams?.id) {
+        return (
+            <RequireAuth>
+                <PreferencesPage eventId={preferencesParams.id} />
+            </RequireAuth>
+        );
+    }
+
+    const memberWishlistParams = matchPath(
+        '/events/:id/members/:userId/wishlist',
+        pathname,
+    );
+
+    if (memberWishlistParams?.id && memberWishlistParams.userId) {
+        return (
+            <RequireAuth>
+                <MemberWishlistPage
+                    eventId={memberWishlistParams.id}
+                    memberId={memberWishlistParams.userId}
+                />
             </RequireAuth>
         );
     }

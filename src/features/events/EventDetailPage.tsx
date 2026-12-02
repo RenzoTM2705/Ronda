@@ -128,8 +128,23 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                     >
                                         Editar
                                     </LinkButton>
+                                    <LinkButton
+                                        to={`/events/${event.id}/preferences`}
+                                        variant="ghost"
+                                    >
+                                        Mis preferencias
+                                    </LinkButton>
                                 </div>
-                            ) : null}
+                            ) : (
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <LinkButton
+                                        to={`/events/${event.id}/preferences`}
+                                        variant="secondary"
+                                    >
+                                        Mis preferencias
+                                    </LinkButton>
+                                </div>
+                            )}
                         </div>
 
                         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -206,17 +221,29 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                                         @{member.username ?? 'sin-usuario'}
                                                     </p>
                                                 </div>
-                                                <Badge
-                                                    tone={
-                                                        member.role === 'organizer'
-                                                            ? 'primary'
-                                                            : 'neutral'
-                                                    }
-                                                >
-                                                    {member.role === 'organizer'
-                                                        ? 'Organizador'
-                                                        : 'Participante'}
-                                                </Badge>
+                                                <div className="flex items-center gap-3">
+                                                    {member.wishlistGroupVisible ? (
+                                                        <Link
+                                                            to={`/events/${event.id}/members/${member.userId}/wishlist`}
+                                                            className="text-xs font-medium text-accent underline-offset-4 hover:underline"
+                                                        >
+                                                            Wishlist
+                                                        </Link>
+                                                    ) : null}
+                                                    <Badge
+                                                        tone={
+                                                            member.role ===
+                                                            'organizer'
+                                                                ? 'primary'
+                                                                : 'neutral'
+                                                        }
+                                                    >
+                                                        {member.role ===
+                                                        'organizer'
+                                                            ? 'Organizador'
+                                                            : 'Participante'}
+                                                    </Badge>
+                                                </div>
                                             </li>
                                         ))}
                                     </ul>
@@ -239,9 +266,18 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                     </div>
                                     <p className="mt-3 text-sm text-text-muted">
                                         Eres participante de este intercambio.
-                                        Las preferencias y la revelación llegan
-                                        en las siguientes fases.
+                                        Completa tus preferencias y tu wishlist
+                                        para ayudar a quien te regale.
                                     </p>
+                                    <div className="mt-4">
+                                        <LinkButton
+                                            to={`/events/${event.id}/preferences`}
+                                            variant="secondary"
+                                            size="sm"
+                                        >
+                                            Completar mis preferencias
+                                        </LinkButton>
+                                    </div>
                                 </Card>
                             )}
                         </div>

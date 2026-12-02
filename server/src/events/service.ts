@@ -1,14 +1,23 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import {
     eventInvitations,
     eventParticipants,
     events,
+    participantPreferences,
     user,
+    wishlistItems,
+    wishlists,
 } from '../db/schema.js';
 import { ApiError } from '../http.js';
-import type { CreateEventInput, UpdateEventInput } from './schemas.js';
+import type {
+    CreateEventInput,
+    CreateWishlistItemInput,
+    PreferencesInput,
+    UpdateEventInput,
+    UpdateWishlistItemInput,
+} from './schemas.js';
 
 export type MemberRole = 'organizer' | 'participant';
 
@@ -149,13 +158,28 @@ export async function eventDetail(eventId: string, userId: string) {
             username: user.username,
             role: eventParticipants.role,
             joinedAt: eventParticipants.createdAt,
+            wishlistVisibility: wishlists.visibility,
         })
         .from(eventParticipants)
         .innerJoin(user, eq(eventParticipants.userId, user.id))
+        .leftJoin(
+            wishlists,
+            and(
+                eq(wishlists.eventId, eventParticipants.eventId),
+                eq(wishlists.userId, eventParticipants.userId),
+            ),
+        )
         .where(eq(eventParticipants.eventId, eventId))
         .orderBy(eventParticipants.createdAt);
 
-    return { ...event, myRole: role, members };
+    return {
+        ...event,
+        myRole: role,
+        members: members.map(({ wishlistVisibility, ...member }) => ({
+            ...member,
+            wishlistGroupVisible: wishlistVisibility === 'group',
+        })),
+    };
 }
 
 export async function createInvitation(
@@ -307,4 +331,307 @@ export async function listActiveInvitations(eventId: string) {
                 isNull(eventInvitations.revokedAt),
             ),
         );
+}
+
+// ---------------------------------------------------------------------------
+// Fase 4 — preferencias y wishlist.
+//
+// Every operation first proves membership on the server. Preferences are only
+// exposed to their owner for now; the gifter's read path arrives with the draw
+// in Fase 5. Wishlist visibility is chosen by its owner (D-017).
+// ---------------------------------------------------------------------------
+
+export async function getMyPreferences(eventId: string, userId: string) {
+    await requireMember(eventId, userId);
+
+    const [preferences] = await db
+        .select()
+        .from(participantPreferences)
+        .where(
+            and(
+                eq(participantPreferences.eventId, eventId),
+                eq(participantPreferences.userId, userId),
+            ),
+        )
+        .limit(1);
+
+    return preferences ?? null;
+}
+
+export async function saveMyPreferences(
+    eventId: string,
+    userId: string,
+    input: PreferencesInput,
+) {
+    await requireMember(eventId, userId);
+
+    const [preferences] = await db
+        .insert(participantPreferences)
+        .values({
+            eventId,
+            userId,
+            likes: input.likes ?? null,
+            dislikes: input.dislikes ?? null,
+            giftIdeas: input.giftIdeas ?? null,
+            sizes: input.sizes ?? null,
+            notes: input.notes ?? null,
+        })
+        .onConflictDoUpdate({
+            target: [
+                participantPreferences.eventId,
+                participantPreferences.userId,
+            ],
+            set: {
+                likes: input.likes ?? null,
+                dislikes: input.dislikes ?? null,
+                giftIdeas: input.giftIdeas ?? null,
+                sizes: input.sizes ?? null,
+                notes: input.notes ?? null,
+                updatedAt: new Date(),
+            },
+        })
+        .returning();
+
+    if (!preferences) {
+        throw ApiError.conflict('No se pudieron guardar las preferencias.');
+    }
+
+    return preferences;
+}
+
+async function ensureWishlist(eventId: string, userId: string) {
+    await requireMember(eventId, userId);
+
+    const [existing] = await db
+        .select()
+        .from(wishlists)
+        .where(
+            and(eq(wishlists.eventId, eventId), eq(wishlists.userId, userId)),
+        )
+        .limit(1);
+
+    if (existing) return existing;
+
+    const [created] = await db
+        .insert(wishlists)
+        .values({ eventId, userId })
+        .onConflictDoNothing()
+        .returning();
+
+    if (created) return created;
+
+    const [row] = await db
+        .select()
+        .from(wishlists)
+        .where(
+            and(eq(wishlists.eventId, eventId), eq(wishlists.userId, userId)),
+        )
+        .limit(1);
+
+    if (!row) {
+        throw ApiError.conflict('No se pudo preparar la wishlist.');
+    }
+
+    return row;
+}
+
+async function itemsForWishlist(wishlistId: string) {
+    return db
+        .select()
+        .from(wishlistItems)
+        .where(eq(wishlistItems.wishlistId, wishlistId))
+        .orderBy(asc(wishlistItems.sortOrder), asc(wishlistItems.createdAt));
+}
+
+export async function getMyWishlist(eventId: string, userId: string) {
+    const wishlist = await ensureWishlist(eventId, userId);
+
+    return {
+        wishlist: {
+            id: wishlist.id,
+            eventId: wishlist.eventId,
+            userId: wishlist.userId,
+            visibility: wishlist.visibility,
+            createdAt: wishlist.createdAt,
+            updatedAt: wishlist.updatedAt,
+        },
+        items: await itemsForWishlist(wishlist.id),
+    };
+}
+
+export async function setMyWishlistVisibility(
+    eventId: string,
+    userId: string,
+    visibility: 'private' | 'assigned' | 'group',
+) {
+    const wishlist = await ensureWishlist(eventId, userId);
+
+    const [updated] = await db
+        .update(wishlists)
+        .set({ visibility, updatedAt: new Date() })
+        .where(eq(wishlists.id, wishlist.id))
+        .returning();
+
+    if (!updated) {
+        throw ApiError.conflict('No se pudo actualizar la visibilidad.');
+    }
+
+    return updated;
+}
+
+export async function createMyWishlistItem(
+    eventId: string,
+    userId: string,
+    input: CreateWishlistItemInput,
+) {
+    const wishlist = await ensureWishlist(eventId, userId);
+
+    const [item] = await db
+        .insert(wishlistItems)
+        .values({
+            wishlistId: wishlist.id,
+            title: input.title,
+            url: input.url ?? null,
+            priceCents: input.priceCents ?? null,
+            notes: input.notes ?? null,
+            sortOrder: input.sortOrder ?? 0,
+        })
+        .returning();
+
+    if (!item) {
+        throw ApiError.conflict('No se pudo añadir el elemento.');
+    }
+
+    return item;
+}
+
+async function findOwnedItem(
+    eventId: string,
+    userId: string,
+    itemId: string,
+) {
+    const [row] = await db
+        .select({ item: wishlistItems })
+        .from(wishlistItems)
+        .innerJoin(wishlists, eq(wishlistItems.wishlistId, wishlists.id))
+        .where(
+            and(
+                eq(wishlistItems.id, itemId),
+                eq(wishlists.eventId, eventId),
+                eq(wishlists.userId, userId),
+            ),
+        )
+        .limit(1);
+
+    if (!row) {
+        throw ApiError.notFound('Elemento de wishlist no encontrado.');
+    }
+
+    return row.item;
+}
+
+export async function updateMyWishlistItem(
+    eventId: string,
+    userId: string,
+    itemId: string,
+    input: UpdateWishlistItemInput,
+) {
+    await requireMember(eventId, userId);
+    await findOwnedItem(eventId, userId, itemId);
+
+    const patch: Record<string, unknown> = { updatedAt: new Date() };
+
+    if (input.title !== undefined) patch.title = input.title;
+    if (input.url !== undefined) patch.url = input.url;
+    if (input.priceCents !== undefined) patch.priceCents = input.priceCents;
+    if (input.notes !== undefined) patch.notes = input.notes;
+    if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder;
+
+    const [updated] = await db
+        .update(wishlistItems)
+        .set(patch)
+        .where(eq(wishlistItems.id, itemId))
+        .returning();
+
+    if (!updated) {
+        throw ApiError.conflict('No se pudo actualizar el elemento.');
+    }
+
+    return updated;
+}
+
+export async function deleteMyWishlistItem(
+    eventId: string,
+    userId: string,
+    itemId: string,
+) {
+    await requireMember(eventId, userId);
+    await findOwnedItem(eventId, userId, itemId);
+
+    await db.delete(wishlistItems).where(eq(wishlistItems.id, itemId));
+
+    return { deleted: true };
+}
+
+export async function getMemberWishlist(
+    eventId: string,
+    ownerId: string,
+    viewerId: string,
+) {
+    const { event } = await requireMember(eventId, viewerId);
+
+    const [owner] = await db
+        .select({
+            userId: eventParticipants.userId,
+            name: user.name,
+            username: user.username,
+        })
+        .from(eventParticipants)
+        .innerJoin(user, eq(eventParticipants.userId, user.id))
+        .where(
+            and(
+                eq(eventParticipants.eventId, eventId),
+                eq(eventParticipants.userId, ownerId),
+            ),
+        )
+        .limit(1);
+
+    if (!owner) {
+        throw ApiError.notFound('Participante no encontrado.');
+    }
+
+    const [wishlist] = await db
+        .select()
+        .from(wishlists)
+        .where(
+            and(eq(wishlists.eventId, eventId), eq(wishlists.userId, ownerId)),
+        )
+        .limit(1);
+
+    if (!wishlist) {
+        throw ApiError.forbidden('Esta persona no ha compartido su wishlist.');
+    }
+
+    const isOwner = ownerId === viewerId;
+
+    if (!isOwner && wishlist.visibility === 'private') {
+        throw ApiError.forbidden('Esta wishlist es privada.');
+    }
+
+    if (!isOwner && wishlist.visibility === 'assigned') {
+        throw ApiError.forbidden(
+            'Solo la persona que le regale podrá verla tras el sorteo.',
+        );
+    }
+
+    return {
+        owner,
+        currency: event.currency,
+        wishlist: {
+            id: wishlist.id,
+            visibility: wishlist.visibility,
+            updatedAt: wishlist.updatedAt,
+        },
+        items: await itemsForWishlist(wishlist.id),
+    };
 }

@@ -114,4 +114,4 @@ docs/                Producto, arquitectura, decisiones y checklists
 
 ## Estado
 
-Fase 1 (fundaciones) y Fase 2 (landing + dashboard) cerradas en local. Base de datos aplicada en Supabase. Pendiente: configurar Render/Vercel y desplegar (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.
+Fases 1–4 cerradas en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist. Base de datos aplicada en Supabase. Pendiente: sorteo, revelación, configuración de Render/Vercel y despliegue (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

@@ -1,6 +1,6 @@
 # SECURITY_CHECKLIST.md — RONDA
 
-> Estado Fase 1 (local): auth, cookies, CORS, validación de entorno y rate limiting probados. Pendiente para producción: HTTPS real, CSP, RLS y backups (Fase 7).
+> Estado Fases 1–4 (local): auth, cookies, CORS, validación de entorno, rate limiting, autorización de eventos y visibilidad de wishlist probados. Pendiente para producción: HTTPS real, CSP, RLS y backups (Fase 7).
 
 ## Secretos y configuración
 - [x] `.env*` local ignorado; `.env.example` solo contiene nombres y placeholders.
@@ -19,19 +19,20 @@
 - [x] No usar emails ficticios, contraseñas en texto plano ni hashes caseros.
 
 ## Invitaciones y enlaces
-- [ ] Invitación de evento no equivale a credencial de cuenta.
-- [ ] Tokens criptográficamente aleatorios.
-- [ ] Solo hash del token almacenado cuando corresponda.
-- [ ] Alcance mínimo, expiración y revocación.
+- [x] Invitación de evento no equivale a credencial de cuenta.
+- [x] Tokens criptográficamente aleatorios.
+- [x] Solo hash del token almacenado cuando corresponda.
+- [x] Alcance mínimo, expiración y revocación.
 - [ ] Uso limitado/consumible si el flujo lo requiere.
 - [ ] No registrar tokens en logs ni analytics.
 - [ ] HTTPS y protección contra filtración por referer.
 
 ## Datos y permisos
-- [x] Validación y autorización server-side (auth y `/api/me`).
+- [x] Validación y autorización server-side (auth, eventos, invitaciones, preferencias y wishlist).
 - [ ] RLS habilitada y probada donde aplique.
 - [x] Mínimo privilegio (sin claves privilegiadas en frontend).
-- [ ] IDs no sustituyen autorización (pendiente en fases 3–5).
+- [x] IDs no sustituyen autorización (probado con IDs ajenos en Fases 3–4).
+- [x] Wishlist accesible solo para su dueño o cuando la visibilidad elegida lo permite.
 - [x] Campos editables permitidos explícitamente (registro: username, name, password).
 - [x] No devolver información privada innecesaria en auth.
 

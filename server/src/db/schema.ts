@@ -1,5 +1,7 @@
+import { sql } from 'drizzle-orm';
 import {
     boolean,
+    check,
     index,
     integer,
     pgTable,
@@ -207,3 +209,120 @@ export const eventInvitations = pgTable(
 export type RondaEvent = typeof events.$inferSelect;
 export type EventParticipant = typeof eventParticipants.$inferSelect;
 export type EventInvitation = typeof eventInvitations.$inferSelect;
+
+// ---------------------------------------------------------------------------
+// RONDA domain — Fase 4: preferencias y wishlist.
+// ---------------------------------------------------------------------------
+
+/**
+ * Wishlist visibility is controlled by its owner (D-017).
+ * - `private`: only the owner can read it.
+ * - `assigned`: only the participant who draws them can read it (Fase 5).
+ * - `group`: every member of the exchange can read it (explicit opt-in).
+ */
+export const wishlistVisibilityValues = [
+    'private',
+    'assigned',
+    'group',
+] as const;
+export type WishlistVisibility = (typeof wishlistVisibilityValues)[number];
+
+export const participantPreferences = pgTable(
+    'participant_preferences',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        eventId: uuid('event_id')
+            .notNull()
+            .references(() => events.id, { onDelete: 'cascade' }),
+        userId: text('user_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        likes: text('likes'),
+        dislikes: text('dislikes'),
+        giftIdeas: text('gift_ideas'),
+        sizes: text('sizes'),
+        notes: text('notes'),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+    },
+    (table) => [
+        uniqueIndex('participant_preferences_event_user_idx').on(
+            table.eventId,
+            table.userId,
+        ),
+        index('participant_preferences_user_id_idx').on(table.userId),
+    ],
+);
+
+export const wishlists = pgTable(
+    'wishlists',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        eventId: uuid('event_id')
+            .notNull()
+            .references(() => events.id, { onDelete: 'cascade' }),
+        userId: text('user_id')
+            .notNull()
+            .references(() => user.id, { onDelete: 'cascade' }),
+        visibility: text('visibility', { enum: wishlistVisibilityValues })
+            .notNull()
+            .default('private'),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+    },
+    (table) => [
+        uniqueIndex('wishlists_event_user_idx').on(
+            table.eventId,
+            table.userId,
+        ),
+        index('wishlists_user_id_idx').on(table.userId),
+        check(
+            'wishlists_visibility_check',
+            sql`${table.visibility} in ('private', 'assigned', 'group')`,
+        ),
+    ],
+);
+
+export const wishlistItems = pgTable(
+    'wishlist_items',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        wishlistId: uuid('wishlist_id')
+            .notNull()
+            .references(() => wishlists.id, { onDelete: 'cascade' }),
+        title: text('title').notNull(),
+        url: text('url'),
+        priceCents: integer('price_cents'),
+        notes: text('notes'),
+        sortOrder: integer('sort_order').notNull().default(0),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+        updatedAt: timestamp('updated_at', { withTimezone: true })
+            .defaultNow()
+            .notNull(),
+    },
+    (table) => [
+        index('wishlist_items_wishlist_id_idx').on(table.wishlistId),
+        check(
+            'wishlist_items_price_check',
+            sql`${table.priceCents} is null or ${table.priceCents} >= 0`,
+        ),
+        check(
+            'wishlist_items_title_check',
+            sql`char_length(${table.title}) between 1 and 160`,
+        ),
+    ],
+);
+
+export type ParticipantPreferences = typeof participantPreferences.$inferSelect;
+export type Wishlist = typeof wishlists.$inferSelect;
+export type WishlistItem = typeof wishlistItems.$inferSelect;
