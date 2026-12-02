@@ -1,10 +1,12 @@
-import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import {
+    draws,
     eventInvitations,
     eventParticipants,
     events,
+    giftAssignments,
     participantPreferences,
     user,
     wishlistItems,
@@ -14,6 +16,7 @@ import { ApiError } from '../http.js';
 import type {
     CreateEventInput,
     CreateWishlistItemInput,
+    PerformDrawInput,
     PreferencesInput,
     UpdateEventInput,
     UpdateWishlistItemInput,
@@ -148,6 +151,93 @@ export async function updateEvent(
     return updated;
 }
 
+// ------------------------------- Sorteo (Fase 5) ------------------------------
+
+export async function closeEvent(eventId: string, organizerId: string) {
+    const event = await requireOrganizer(eventId, organizerId);
+
+    if (event.status === 'closed') return event;
+
+    if (event.status !== 'open') {
+        throw ApiError.conflict(
+            'Solo se pueden cerrar las inscripciones de un intercambio abierto.',
+        );
+    }
+
+    const [updated] = await db
+        .update(events)
+        .set({ status: 'closed', updatedAt: new Date() })
+        .where(and(eq(events.id, event.id), eq(events.status, 'open')))
+        .returning();
+
+    if (!updated) {
+        throw ApiError.conflict('Las inscripciones ya no están abiertas.');
+    }
+
+    return updated;
+}
+
+export async function performDraw(
+    eventId: string,
+    organizerId: string,
+    input: PerformDrawInput,
+) {
+    // Authorization is checked before touching the SECURITY DEFINER function.
+    await requireOrganizer(eventId, organizerId);
+
+    const drawId = input.drawId ?? randomUUID();
+
+    try {
+        const rows = await db.execute(
+            sql`select ronda_perform_draw(${eventId}::uuid, ${organizerId}, ${drawId}::uuid) as summary`,
+        );
+        const row = rows[0] as { summary: DrawSummary } | undefined;
+
+        if (!row?.summary) {
+            throw ApiError.conflict('No se pudo realizar el sorteo.');
+        }
+
+        return row.summary;
+    } catch (error) {
+        if (error instanceof ApiError) throw error;
+
+        // Drizzle wraps driver errors: the Postgres code/message live in `cause`.
+        let current: unknown = error;
+        let code: string | undefined;
+        let message: string | undefined;
+
+        for (let depth = 0; depth < 4 && current; depth += 1) {
+            const candidate = current as {
+                code?: unknown;
+                message?: unknown;
+                cause?: unknown;
+            };
+
+            if (typeof candidate.code === 'string') code = candidate.code;
+            if (typeof candidate.message === 'string') {
+                message = candidate.message;
+            }
+            if (code) break;
+
+            current = candidate.cause;
+        }
+
+        if (code === 'P0001' || code === '23505') {
+            throw ApiError.conflict(
+                message?.trim() || 'No se pudo realizar el sorteo.',
+            );
+        }
+
+        throw error;
+    }
+}
+
+export async function getDrawSummary(eventId: string, organizerId: string) {
+    await requireOrganizer(eventId, organizerId);
+
+    return activeDrawSummary(eventId);
+}
+
 export async function eventDetail(eventId: string, userId: string) {
     const { event, role } = await requireMember(eventId, userId);
 
@@ -172,13 +262,59 @@ export async function eventDetail(eventId: string, userId: string) {
         .where(eq(eventParticipants.eventId, eventId))
         .orderBy(eventParticipants.createdAt);
 
+    // The organizer may see a summary of the draw, never the assignments.
+    const draw = role === 'organizer' ? await activeDrawSummary(eventId) : null;
+
     return {
         ...event,
         myRole: role,
+        draw,
         members: members.map(({ wishlistVisibility, ...member }) => ({
             ...member,
             wishlistGroupVisible: wishlistVisibility === 'group',
         })),
+    };
+}
+
+export interface DrawSummary {
+    id: string;
+    eventId: string;
+    participantCount: number;
+    createdAt: Date;
+    supersededAt: Date | null;
+    revealedCount: number;
+    canRedraw: boolean;
+}
+
+export async function activeDrawSummary(
+    eventId: string,
+): Promise<DrawSummary | null> {
+    const [draw] = await db
+        .select()
+        .from(draws)
+        .where(and(eq(draws.eventId, eventId), isNull(draws.supersededAt)))
+        .orderBy(desc(draws.createdAt))
+        .limit(1);
+
+    if (!draw) return null;
+
+    const [counts] = await db
+        .select({
+            revealed: sql<number>`count(*) filter (where ${giftAssignments.revealedAt} is not null)::int`,
+        })
+        .from(giftAssignments)
+        .where(eq(giftAssignments.drawId, draw.id));
+
+    const revealedCount = counts?.revealed ?? 0;
+
+    return {
+        id: draw.id,
+        eventId: draw.eventId,
+        participantCount: draw.participantCount,
+        createdAt: draw.createdAt,
+        supersededAt: draw.supersededAt,
+        revealedCount,
+        canRedraw: revealedCount === 0,
     };
 }
 

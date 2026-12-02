@@ -5,15 +5,15 @@
 ## API y autorización
 - [ ] Contratos documentados: método, ruta, request/response y errores.
 - [x] Validación server-side de tipos, formatos, límites y campos permitidos (Zod + Better Auth).
-- [x] Autorización por recurso en servidor (fases 3–4: eventos, invitaciones, preferencias y wishlist).
+- [x] Autorización por recurso en servidor (fases 3–5: eventos, invitaciones, preferencias, wishlist y sorteo).
 - [x] Errores consistentes sin stack traces ni datos sensibles.
 - [ ] Paginación y límites en listados.
-- [ ] Idempotencia/protección ante doble ejecución en operaciones sensibles.
+- [x] Idempotencia/protección ante doble ejecución en operaciones sensibles (sorteo: `draw_id` + `FOR UPDATE`, probado).
 - [x] Solo devolver campos necesarios.
 
 ## Base de datos
 - [x] Migraciones versionadas, pequeñas y reversibles cuando sea viable (`server/migrations`).
-- [x] PK, FK, UNIQUE, NOT NULL y CHECK adecuados (auth y dominio Fases 3–4).
+- [x] PK, FK, UNIQUE, NOT NULL y CHECK adecuados (auth y dominio Fases 3–5).
 - [x] Índices según consultas reales (sesión por usuario, cuenta por proveedor, verificación por identificador).
 - [ ] RLS habilitada y probada para tablas accesibles desde cliente.
 - [ ] Seeds separados de datos reales.

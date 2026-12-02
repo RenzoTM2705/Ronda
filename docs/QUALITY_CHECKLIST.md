@@ -19,10 +19,10 @@
 - [x] Incorporar participante.
 - [x] Completar preferencias.
 - [x] Crear, editar y eliminar elementos de wishlist con visibilidad controlada.
-- [ ] Cerrar inscripciones manualmente.
-- [ ] Ejecutar sorteo manual.
+- [x] Cerrar inscripciones manualmente.
+- [x] Ejecutar sorteo manual.
 - [ ] Consultar revelación propia.
-- [ ] Comprobar que organizador y participantes no pueden consultar resultados ajenos.
+- [x] Comprobar que organizador y participantes no pueden consultar resultados ajenos.
 
 ## Diseño y responsive
 - [ ] Sigue `docs/DESIGN_SYSTEM.md`.

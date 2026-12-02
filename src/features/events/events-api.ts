@@ -37,6 +37,17 @@ export interface EventMember {
 export interface EventDetail extends RondaEvent {
     myRole: MemberRole;
     members: EventMember[];
+    draw: DrawSummary | null;
+}
+
+export interface DrawSummary {
+    id: string;
+    eventId: string;
+    participantCount: number;
+    createdAt: string;
+    supersededAt: string | null;
+    revealedCount: number;
+    canRedraw: boolean;
 }
 
 export interface EventInvitation {
@@ -160,6 +171,28 @@ export function updateEvent(
         `/api/events/${encodeURIComponent(eventId)}`,
         { method: 'PATCH', body: JSON.stringify(input) },
     ).then((data) => data.event);
+}
+
+// ------------------------------- Sorteo (Fase 5) -----------------------------
+
+export function closeEvent(eventId: string) {
+    return apiFetch<{ event: RondaEvent }>(
+        `/api/events/${encodeURIComponent(eventId)}/close`,
+        { method: 'POST' },
+    ).then((data) => data.event);
+}
+
+export function performDraw(eventId: string, drawId: string) {
+    return apiFetch<{ draw: DrawSummary }>(
+        `/api/events/${encodeURIComponent(eventId)}/draw`,
+        { method: 'POST', body: JSON.stringify({ drawId }) },
+    ).then((data) => data.draw);
+}
+
+export function getDrawSummary(eventId: string) {
+    return apiFetch<{ draw: DrawSummary | null }>(
+        `/api/events/${encodeURIComponent(eventId)}/draw`,
+    ).then((data) => data.draw);
 }
 
 export function createInvitation(eventId: string, expiresInDays = 30) {

@@ -23,7 +23,7 @@ Fuera de V1: IA, Spotify, otros eventos, pagos, chat y app nativa.
 - **Hosting**: Vercel (frontend) + Render (backend) + Supabase (DB).
 - **Package manager**: pnpm con workspace (`server/` como package).
 
-**Estado del repo:** Fase 1 cerrada en local. Frontend y backend compilan; auth username/password y esquema Drizzle probados contra PostgreSQL real. Pendiente: Supabase/Render de producción (Fase 7).
+**Estado del repo:** Fase 1 cerrada en local. Frontend y backend compilan; auth username/password, esquema Drizzle y sorteo probados contra PostgreSQL real. Pendiente: Supabase/Render de producción (Fase 7).
 
 ## Decisiones cerradas
 - Nombre: RONDA. Tagline: «Cada encuentro tiene su historia.» Identidad: elegante y emocional.
@@ -55,7 +55,7 @@ Ninguno bloquea la V1.
 5. **P-008 — Entorno de producción:** falta crear Supabase, definir secretos en Render y confirmar orígenes de Vercel (Fase 7).
 
 ## Estado del proyecto
-- Fase: **Fase 1 cerrada**; **Fases 2, 3 y 4 completadas en local** (landing + dashboard + intercambios + invitaciones + preferencias/wishlist).
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, landing responsive, dashboard, intercambios e invitaciones, preferencias y wishlist, D-001…D-029.
-- Próximo: Fase 5 — sorteo seguro y asignaciones.
+- Fase: **Fase 1 cerrada**; **Fases 2, 3, 4 y 5 completadas en local** (landing + dashboard + intercambios + invitaciones + preferencias/wishlist + sorteo seguro).
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, landing responsive, dashboard, intercambios e invitaciones, preferencias y wishlist, sorteo atómico con asignaciones privadas, D-001…D-029.
+- Próximo: Fase 6 — revelación propia y pulido.
 - Bloqueos: ninguno para desarrollar. Producción pendiente (Fase 7); credenciales de Supabase ya disponibles.

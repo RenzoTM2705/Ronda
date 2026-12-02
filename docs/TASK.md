@@ -1,62 +1,78 @@
 # TASK.md — Tarea activa
 
 ## Tarea
-Fase 4 — Preferencias por intercambio y wishlist integrada, con visibilidad controlada por el usuario y autorización server-side.
+Fase 5 — Sorteo seguro: cierre de inscripciones, asignaciones atómicas y privacidad del organizador y de los participantes.
 
 ## Estado
-**COMPLETADA en local (2026-12-01), pendiente de revisión visual.** Sobre Fase 3 cerrada. D-029 derivada de D-010, D-011 y D-017.
+**COMPLETADA en local (2026-12-01), pendiente de revisión visual.** Sobre Fase 4 cerrada. Implementa D-015, D-016 y D-019.
 
 ## Rama sugerida
-`fase-4/preferencias-wishlist` (desde `develop`).
+`fase-5/sorteo-seguro` (desde `develop`).
 
 ## Entregado (backend)
-- Esquema Drizzle + migración `server/migrations/0002_awesome_wolf_cub.sql`, aplicada a **Supabase RondaDB**:
-  - `participant_preferences` — preferencias por intercambio y usuario, `UNIQUE(event_id, user_id)`.
-  - `wishlists` — una wishlist por intercambio y usuario, `UNIQUE(event_id, user_id)`, `visibility` (`private|assigned|group`, por defecto `private`), CHECK en base de datos.
-  - `wishlist_items` — título, URL http(s), precio en céntimos, notas y orden; CHECK de precio y longitud.
-- Endpoints (todos con `requireAuth` y comprobación de membresía server-side):
-  - `GET /api/events/:id/preferences` — preferencias propias.
-  - `PUT /api/events/:id/preferences` — crear/actualizar preferencias propias.
-  - `GET /api/events/:id/wishlist` — wishlist propia (se crea vacía si no existe).
-  - `PUT /api/events/:id/wishlist` — cambiar visibilidad propia.
-  - `POST /api/events/:id/wishlist/items` — añadir elemento.
-  - `PATCH /api/events/:id/wishlist/items/:itemId` — editar elemento propio.
-  - `DELETE /api/events/:id/wishlist/items/:itemId` — eliminar elemento propio.
-  - `GET /api/events/:id/members/:userId/wishlist` — leer wishlist ajena solo si es `group` (o el propio dueño).
-- Validación Zod: límites de texto, URL solo `http(s)`, precio no negativo, visibilidad cerrada, UUIDs.
-- Un participante no puede editar ni borrar elementos de otra persona (`404`); un ajeno al intercambio recibe `403`; sin sesión `401`.
-- `assigned` queda guardado pero solo será efectivo cuando existan asignaciones (Fase 5).
-- El detalle del intercambio expone `wishlistGroupVisible` por participante (solo el booleano, no el contenido).
+- Esquema Drizzle + migración `server/migrations/0003_moaning_daimon_hellstrom.sql`, aplicada a **Supabase RondaDB**:
+  - `draws` — un sorteo por intento, `id` como clave de idempotencia, `participant_count`, `algorithm_version`, `superseded_at`.
+  - `gift_assignments` — `giver_id`, `recipient_id`, `revealed_at`; CHECK contra autoasignación; `UNIQUE(draw_id, giver_id)` y `UNIQUE(draw_id, recipient_id)`.
+  - Índice parcial que garantiza **un solo sorteo activo por intercambio**.
+  - RLS activada en `draws` y `gift_assignments` sin políticas: el acceso directo con `anon`/`authenticated` no devuelve filas.
+- Función SQL `ronda_perform_draw(event_id, organizer_id, draw_id)` con `SECURITY DEFINER` y `search_path` fijo:
+  - Verifica organizador y estado (`closed|drawn`).
+  - Serializa el sorteo con `SELECT ... FOR UPDATE` sobre el evento.
+  - Exige al menos dos participantes.
+  - Genera una permutación aleatoria sin autoasignaciones; fallback determinista por desplazamiento cíclico.
+  - Persiste sorteo y asignaciones en una sola transacción; actualiza el evento a `drawn`.
+  - Re-sorteo: marca el anterior como `superseded` solo si no hay ninguna revelación; después de la primera revelación falla.
+  - Idempotencia: repetir el mismo `draw_id` devuelve el sorteo existente sin crear otro.
+  - `REVOKE` de ejecución para `PUBLIC`, `anon` y `authenticated`: no es invocable por PostgREST.
+- Endpoints (todos con `requireAuth`):
+  - `POST /api/events/:id/close` — cierra inscripciones; idempotente; solo organizador.
+  - `POST /api/events/:id/draw` — ejecuta el sorteo con `drawId` opcional; solo organizador; devuelve **solo metadatos**.
+  - `GET /api/events/:id/draw` — resumen del sorteo activo; solo organizador.
+- El detalle del intercambio incluye `draw` solo para el organizador (`id`, `participantCount`, `createdAt`, `revealedCount`, `canRedraw`) y **nunca** asignaciones, `giverId` ni `recipientId`.
+- Los participantes no reciben resumen del sorteo ni pueden cerrar o sortear (`403`); sin sesión `401`.
+- Al cerrar inscripciones, el enlace de invitación deja de permitir incorporaciones (`403`).
 
 ## Entregado (frontend)
-- Rutas `/events/:id/preferences` y `/events/:id/members/:userId/wishlist` bajo `RequireAuth`.
-- `PreferencesPage`, `PreferencesForm`, `WishlistPanel`, `MemberWishlistPage`.
-- Preferencias: gustos, cosas a evitar, ideas, tallas/datos opcionales y notas; estados de guardado, error y éxito.
-- Wishlist: crear, editar y eliminar elementos; precio orientativo; enlaces externos con `rel="noreferrer noopener"`; visibilidad `private` por defecto.
-- Detalle del intercambio: acceso a “Mis preferencias” y enlace “Wishlist” para miembros que la comparten con el grupo.
-- Página de wishlist ajena con mensaje claro si es privada, asignada o no accesible.
+- `DrawPanel` en el detalle del intercambio, solo para el organizador:
+  - Cerrar inscripciones con confirmación y estado idempotente.
+  - Realizar sorteo con confirmación y clave de idempotencia generada en el cliente.
+  - Repetir sorteo solo mientras no haya revelaciones.
+  - Mensajes claros de que el organizador no puede ver asignaciones.
+  - Estados de carga, error, aviso y deshabilitado si hay menos de dos participantes.
+- El detalle del participante explica que, tras el sorteo, su asignación se revelará en la siguiente fase y solo él podrá verla.
 
 ## Verificación ejecutada
 - `pnpm typecheck`, `pnpm lint`, `pnpm api:typecheck`, `pnpm api:lint`: verdes.
 - `pnpm test`: **13 tests** verdes.
-- `pnpm build`, `pnpm api:build`: verdes (aviso no bloqueante de chunk > 500 kB y comentarios `@__PURE__` de zod).
-- `pnpm db:migrate` contra Supabase RondaDB: `0002` aplicada.
-- `server/scripts/smoke-preferences.mjs` contra API + Supabase: **Smoke preferences OK** — preferencias propias, actualización, ajenos `403`, anónimo `401`, texto excesivo `400`, wishlist privada por defecto, visibilidad `group`/`assigned`/`private`, lectura por grupo, edición/borrado ajenos `404`, URL y precio inválidos `400`, borrado y repetición `404`.
-- `server/scripts/smoke-events.mjs` (Fase 3) sigue verde.
+- `pnpm build`, `pnpm api:build`: verdes (avisos no bloqueantes de zod/Rollup y chunk > 500 kB).
+- `pnpm db:migrate` contra Supabase RondaDB: `0003` aplicada.
+- `server/scripts/smoke-draw.mjs` contra API + Supabase: **Smoke draw OK**:
+  - Sorteo antes de cerrar `409`; cierre por participante/ajeno `403`; anónimo `401`.
+  - Cierre idempotente; incorporación tardía `403`.
+  - Primer sorteo `201`, 4 participantes y cero revelaciones.
+  - El detalle no contiene `giverId`, `recipientId` ni `gift_assignments`.
+  - Participante sin resumen (`403`) y sin `draw` en el detalle.
+  - Repetición con el mismo `drawId` idempotente; re-sorteo crea un sorteo nuevo.
+  - Verificación directa en base de datos: 4 orígenes, 4 destinos, 0 autoasignaciones.
+  - Re-sorteo tras revelación `409`; filas de prueba eliminadas.
+- `server/scripts/smoke-events.mjs`: **Smoke events OK** (regresión Fase 3).
+- `server/scripts/smoke-preferences.mjs`: **Smoke preferences OK** (regresión Fase 4).
 - No hay secretos en archivos versionados.
 
-## Criterios de aceptación (gate Fase 4)
-- [x] Preferencias por intercambio, editables solo por su dueño.
-- [x] Wishlist con crear, editar y eliminar.
-- [x] Visibilidad controlada por el usuario; privada por defecto.
-- [x] Autorización server-side y pruebas negativas de acceso.
-- [x] Validación de datos y límites de caracteres.
+## Criterios de aceptación (gate Fase 5)
+- [x] Cierre manual de inscripciones y bloqueo de nuevas incorporaciones.
+- [x] Sorteo calculado y persistido en servidor, sin autoasignaciones.
+- [x] Persistencia atómica y protección ante doble ejecución.
+- [x] El organizador no puede obtener asignaciones por API ni por respuesta del sorteo.
+- [x] Un participante no puede consultar el resumen ni las asignaciones.
+- [x] Re-sorteo permitido antes de revelación y bloqueado después.
+- [x] RLS y `REVOKE` como defensa en profundidad ante acceso directo.
 - [ ] Prueba visual en navegador organizador + participante (pendiente).
 
 ## Pendiente
-- Revisión visual de preferencias y wishlist en navegador.
-- Fase 5: cierre de inscripciones, sorteo atómico, `draws`/`gift_assignments`, visibilidad `assigned` efectiva y lectura de preferencias por el gifter.
+- Revisión visual del panel de sorteo en navegador.
+- Fase 6: revelación propia (`GET` de la asignación del usuario autenticado), visibilidad `assigned` efectiva para el gifter y lectura de preferencias/wishlist del destinatario solo desde esa ruta.
 - P-002 (enlace de acceso a cuenta condicionado D-021); producción (Fase 7).
 
 ## Siguiente tarea recomendada
-Fase 5 — Sorteo seguro: `closed`, `drawn`, asignaciones atómicas y privacidad del organizador. Rama `fase-5/sorteo-seguro`.
+Fase 6 — Revelación y pulido: endpoint de asignación propia, revelación 2D/3D con fallback, `assigned` efectivo y gate de rendimiento móvil. Rama `fase-6/revelacion`.
