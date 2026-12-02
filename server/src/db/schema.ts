@@ -116,7 +116,7 @@ export type NewUser = typeof user.$inferInsert;
 export type Session = typeof session.$inferSelect;
 
 // ---------------------------------------------------------------------------
-// RONDA domain — Fase 3: intercambios e invitaciones.
+// RONDA domain — intercambios e invitaciones.
 // ---------------------------------------------------------------------------
 
 export const eventStatusValues = [
@@ -211,13 +211,13 @@ export type EventParticipant = typeof eventParticipants.$inferSelect;
 export type EventInvitation = typeof eventInvitations.$inferSelect;
 
 // ---------------------------------------------------------------------------
-// RONDA domain — Fase 4: preferencias y wishlist.
+// RONDA domain — preferencias y wishlist.
 // ---------------------------------------------------------------------------
 
 /**
  * Wishlist visibility is controlled by its owner (D-017).
  * - `private`: only the owner can read it.
- * - `assigned`: only the participant who draws them can read it (Fase 5).
+ * - `assigned`: only the participant who draws them can read it.
  * - `group`: every member of the exchange can read it (explicit opt-in).
  */
 export const wishlistVisibilityValues = [
@@ -328,7 +328,7 @@ export type Wishlist = typeof wishlists.$inferSelect;
 export type WishlistItem = typeof wishlistItems.$inferSelect;
 
 // ---------------------------------------------------------------------------
-// RONDA domain — Fase 5: sorteo seguro y asignaciones privadas.
+// RONDA domain — sorteo seguro y asignaciones privadas.
 // ---------------------------------------------------------------------------
 
 /**
@@ -363,7 +363,7 @@ export const draws = pgTable(
 
 /**
  * Assignments are never returned by dashboard or organizer endpoints. Only a
- * dedicated participant endpoint (Fase 6) will read the caller's own row.
+ * The reveal endpoint reads only the caller's own row.
  * RLS is enabled with no policies in the migration as defence in depth for
  * direct Supabase/PostgREST access.
  */

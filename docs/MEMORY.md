@@ -11,9 +11,9 @@
 - Organizador no puede consultar asignaciones individuales. Sí puede participar (D-015).
 - Re-sorteo permitido antes de revelación; prohibido después (D-016).
 - Wishlist integrada a V1 (D-017).
-- 3D en V1 con fallback 2D (D-018).
+- 3D CSS en la revelación con fallback sin movimiento (D-018).
 - Backend del sorteo: `SECURITY DEFINER` + endpoint fino (D-019); implementado con `ronda_perform_draw`, RLS y `REVOKE`.
-- Stack: Vite + React + TS + Tailwind + Motion + R3F/Drei + RHF/Zod + TanStack Query + Zustand (si aplica) + Supabase PostgreSQL + pnpm.
+- Stack: Vite + React + TS + Tailwind + Motion + RHF/Zod + TanStack Query + Zustand (si aplica) + Supabase PostgreSQL + pnpm.
 - **Hosting: Vercel (frontend) + Render (backend) + Supabase (DB) — D-026.**
 - **Auth V1: Better Auth + username plugin (D-027).** username + password. Email opcional solo formato (D-023). Sin OAuth. Sin recuperación (D-024).
 - **Registro sin email: endpoint propio sobre Better Auth (D-028).** No se usan correos ficticios.
@@ -32,7 +32,7 @@
 - **Cookies `HttpOnly` + `Secure` + `SameSite=Lax`**, CORS con `origin` explícito (nunca `*` con `credentials: true`).
 
 ## Preferencias de colaboración
-- Trabajar por fases y tareas pequeñas.
+- Trabajar en tareas pequeñas y verificables.
 - Explicar decisiones relevantes.
 - Auditar plantillas antes de reemplazarlas.
 - Evitar duplicación documental.
@@ -40,7 +40,7 @@
 - Priorizar frontend de alta calidad sin descuidar funcionamiento real.
 
 ## Estado
-- Fase: Fase 1 cerrada; Fases 2, 3, 4 y 5 completadas en local.
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3 + Fase 4 + Fase 5, D-001…D-029.
-- Próximo: Fase 6 (revelación propia y pulido).
-- Bloqueos: ninguno para desarrollar. Producción pendiente. Deuda: P-002, P-006, P-007, P-008.
+- Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, D-001…D-029.
+- Próximo: revisión visual y despliegue en producción.
+- Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007, P-008.

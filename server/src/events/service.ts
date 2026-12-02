@@ -151,7 +151,7 @@ export async function updateEvent(
     return updated;
 }
 
-// ------------------------------- Sorteo (Fase 5) ------------------------------
+// --------------------------------- Sorteo -----------------------------------
 
 export async function closeEvent(eventId: string, organizerId: string) {
     const event = await requireOrganizer(eventId, organizerId);
@@ -470,11 +470,11 @@ export async function listActiveInvitations(eventId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Fase 4 — preferencias y wishlist.
+// Preferencias y wishlist.
 //
-// Every operation first proves membership on the server. Preferences are only
-// exposed to their owner for now; the gifter's read path arrives with the draw
-// in Fase 5. Wishlist visibility is chosen by its owner (D-017).
+// Every operation first proves membership on the server. Wishlist visibility is
+// chosen by its owner (D-017); the assigned visibility is only readable by the
+// participant who drew that person in the active draw.
 // ---------------------------------------------------------------------------
 
 export async function getMyPreferences(eventId: string, userId: string) {
@@ -709,6 +709,35 @@ export async function deleteMyWishlistItem(
     return { deleted: true };
 }
 
+async function isGifterFor(
+    eventId: string,
+    giverId: string,
+    recipientId: string,
+) {
+    const [draw] = await db
+        .select({ id: draws.id })
+        .from(draws)
+        .where(and(eq(draws.eventId, eventId), isNull(draws.supersededAt)))
+        .orderBy(desc(draws.createdAt))
+        .limit(1);
+
+    if (!draw) return false;
+
+    const [assignment] = await db
+        .select({ id: giftAssignments.id })
+        .from(giftAssignments)
+        .where(
+            and(
+                eq(giftAssignments.drawId, draw.id),
+                eq(giftAssignments.giverId, giverId),
+                eq(giftAssignments.recipientId, recipientId),
+            ),
+        )
+        .limit(1);
+
+    return Boolean(assignment);
+}
+
 export async function getMemberWishlist(
     eventId: string,
     ownerId: string,
@@ -755,9 +784,13 @@ export async function getMemberWishlist(
     }
 
     if (!isOwner && wishlist.visibility === 'assigned') {
-        throw ApiError.forbidden(
-            'Solo la persona que le regale podrá verla tras el sorteo.',
-        );
+        const allowed = await isGifterFor(eventId, viewerId, ownerId);
+
+        if (!allowed) {
+            throw ApiError.forbidden(
+                'Solo la persona que le regala puede ver esta wishlist.',
+            );
+        }
     }
 
     return {
@@ -769,5 +802,126 @@ export async function getMemberWishlist(
             updatedAt: wishlist.updatedAt,
         },
         items: await itemsForWishlist(wishlist.id),
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Revelación de la asignación propia.
+//
+// The caller can only reveal the row where they are the giver in the active
+// draw. The first successful call marks that single row as revealed, which
+// blocks re-draws (D-016). No endpoint returns another person's assignment.
+// ---------------------------------------------------------------------------
+
+export async function revealMyAssignment(eventId: string, userId: string) {
+    const { event } = await requireMember(eventId, userId);
+
+    const [draw] = await db
+        .select()
+        .from(draws)
+        .where(and(eq(draws.eventId, eventId), isNull(draws.supersededAt)))
+        .orderBy(desc(draws.createdAt))
+        .limit(1);
+
+    if (!draw) {
+        throw ApiError.conflict('El sorteo todavía no se ha realizado.');
+    }
+
+    const [assignment] = await db
+        .select()
+        .from(giftAssignments)
+        .where(
+            and(
+                eq(giftAssignments.drawId, draw.id),
+                eq(giftAssignments.giverId, userId),
+            ),
+        )
+        .limit(1);
+
+    if (!assignment) {
+        throw ApiError.forbidden('No tienes una asignación en este sorteo.');
+    }
+
+    const [marked] = await db
+        .update(giftAssignments)
+        .set({
+            revealedAt: sql`coalesce(${giftAssignments.revealedAt}, now())`,
+        })
+        .where(eq(giftAssignments.id, assignment.id))
+        .returning({ revealedAt: giftAssignments.revealedAt });
+
+    const [recipient] = await db
+        .select({
+            userId: user.id,
+            name: user.name,
+            username: user.username,
+        })
+        .from(user)
+        .where(eq(user.id, assignment.recipientId))
+        .limit(1);
+
+    if (!recipient) {
+        throw ApiError.notFound('Participante no encontrado.');
+    }
+
+    const [preferences] = await db
+        .select()
+        .from(participantPreferences)
+        .where(
+            and(
+                eq(participantPreferences.eventId, eventId),
+                eq(participantPreferences.userId, assignment.recipientId),
+            ),
+        )
+        .limit(1);
+
+    const [wishlist] = await db
+        .select()
+        .from(wishlists)
+        .where(
+            and(
+                eq(wishlists.eventId, eventId),
+                eq(wishlists.userId, assignment.recipientId),
+            ),
+        )
+        .limit(1);
+
+    const sharedWishlist = Boolean(
+        wishlist &&
+            (wishlist.visibility === 'assigned' ||
+                wishlist.visibility === 'group'),
+    );
+
+    const wishlistItems =
+        wishlist && sharedWishlist
+            ? await itemsForWishlist(wishlist.id)
+            : [];
+
+    return {
+        assignment: {
+            drawId: draw.id,
+            revealedAt: marked?.revealedAt ?? assignment.revealedAt,
+            recipient,
+            preferences: preferences
+                ? {
+                      likes: preferences.likes,
+                      dislikes: preferences.dislikes,
+                      giftIdeas: preferences.giftIdeas,
+                      sizes: preferences.sizes,
+                      notes: preferences.notes,
+                  }
+                : null,
+            wishlist: {
+                visibility: wishlist?.visibility ?? 'private',
+                items: wishlistItems,
+            },
+        },
+        event: {
+            id: event.id,
+            name: event.name,
+            eventDate: event.eventDate,
+            budgetCents: event.budgetCents,
+            currency: event.currency,
+        },
     };
 }

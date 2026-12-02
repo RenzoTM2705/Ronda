@@ -199,6 +199,34 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                             />
                         ) : null}
 
+                        {event.status === 'drawn' ? (
+                            <Card className="mt-4 border-accent/30 bg-accent/5">
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="flex items-start gap-3">
+                                        <span className="grid size-10 shrink-0 place-items-center rounded-full border border-accent/40 bg-accent/10 text-accent">
+                                            <GiftIcon className="size-5" />
+                                        </span>
+                                        <div>
+                                            <h2 className="font-heading text-lg font-semibold text-text">
+                                                Tu asignación está lista
+                                            </h2>
+                                            <p className="mt-1 text-sm text-text-muted">
+                                                Descubre a quién te toca regalar y
+                                                consulta sus preferencias y su
+                                                wishlist.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <LinkButton
+                                        to={`/events/${event.id}/reveal`}
+                                        size="sm"
+                                    >
+                                        Ver mi asignación
+                                    </LinkButton>
+                                </div>
+                            </Card>
+                        ) : null}
+
                         <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
                             <Card>
                                 <div className="flex items-center gap-3">
@@ -274,7 +302,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                     </div>
                                     <p className="mt-3 text-sm text-text-muted">
                                         {event.status === 'drawn'
-                                            ? 'El sorteo ya se ha realizado. Tu asignación se revelará en la siguiente fase y solo tú podrás verla.'
+                                            ? 'El sorteo ya se ha realizado. Consulta tu asignación cuando quieras.'
                                             : 'Eres participante de este intercambio. Completa tus preferencias y tu wishlist para ayudar a quien te regale.'}
                                     </p>
                                     <div className="mt-4">

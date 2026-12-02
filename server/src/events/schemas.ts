@@ -75,7 +75,7 @@ export const tokenSchema = z
     .min(16, 'Token de invitación inválido.')
     .max(256, 'Token de invitación inválido.');
 
-// --------------------------- Preferencias (Fase 4) ---------------------------
+// ------------------------------- Preferencias -------------------------------
 
 export const preferencesSchema = z.object({
     likes: optionalText(1000),
@@ -87,7 +87,7 @@ export const preferencesSchema = z.object({
 
 export type PreferencesInput = z.infer<typeof preferencesSchema>;
 
-// ----------------------------- Wishlist (Fase 4) -----------------------------
+// -------------------------------- Wishlist ----------------------------------
 
 export const wishlistVisibilitySchema = z.enum([
     'private',
@@ -148,7 +148,7 @@ export const memberIdSchema = z
 export type CreateWishlistItemInput = z.infer<typeof createWishlistItemSchema>;
 export type UpdateWishlistItemInput = z.infer<typeof updateWishlistItemSchema>;
 
-// ------------------------------- Sorteo (Fase 5) ------------------------------
+// --------------------------------- Sorteo -----------------------------------
 
 export const performDrawSchema = z.object({
     drawId: z.string().uuid('Identificador de sorteo inválido.').optional(),
