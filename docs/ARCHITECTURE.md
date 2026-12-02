@@ -48,10 +48,12 @@ Tablas de dominio Fase 3 implementadas (migración `server/migrations/0001_*.sql
 - `event_participants` — `eventId`, `userId`, `role` (`organizer|participant`), `UNIQUE(event_id, user_id)`.
 - `event_invitations` — `eventId`, `token_hash` (SHA-256, único), `created_by`, `expires_at`, `revoked_at`. El token en claro no se persiste.
 
-Entidades de dominio previstas (fases 4–5, aún no creadas):
-- `participant_preferences`
-- `wishlists`
-- `wishlist_items`
+Tablas de dominio Fase 4 implementadas (migración `server/migrations/0002_*.sql`):
+- `participant_preferences` — preferencias por evento y usuario (gustos, cosas a evitar, ideas, tallas, notas), `UNIQUE(event_id, user_id)`.
+- `wishlists` — una por evento y usuario, `visibility` (`private|assigned|group`, por defecto `private`), `UNIQUE(event_id, user_id)`, CHECK de visibilidad.
+- `wishlist_items` — título, URL http(s), precio en céntimos, notas y orden; CHECK de precio y longitud.
+
+Entidades de dominio previstas (Fase 5, aún no creadas):
 - `draws`
 - `gift_assignments`
 - `audit_logs`
@@ -116,11 +118,13 @@ Estructura real en `src/`:
 - `src/services`: cliente de API.
 - `src/hooks`, `src/lib`, `src/styles`, `src/assets`.
 
-Rutas (Fase 2 + Fase 3):
+Rutas (Fase 2 + Fase 3 + Fase 4):
 - `/` landing pública
 - `/login`, `/register` (alias visual del mismo `AuthPanel`)
 - `/dashboard` protegida (`RequireAuth`)
 - `/events/new`, `/events/:id`, `/events/:id/edit` protegidas
+- `/events/:id/preferences` protegida (preferencias y wishlist propias)
+- `/events/:id/members/:userId/wishlist` protegida (solo si la wishlist es `group` o propia)
 - `/join/:token` protegida con `?next=` seguro
 - `*` 404
 

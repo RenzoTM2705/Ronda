@@ -13,11 +13,12 @@
 - [x] Registro/login y cierre de sesión.
 - [x] Landing pública responsive.
 - [x] Dashboard protegido con estado vacío.
-- [ ] Crear y editar intercambio.
-- [ ] Copiar/compartir invitación.
-- [ ] Revocar invitación.
-- [ ] Incorporar participante.
-- [ ] Completar preferencias.
+- [x] Crear y editar intercambio.
+- [x] Copiar/compartir invitación.
+- [x] Revocar invitación.
+- [x] Incorporar participante.
+- [x] Completar preferencias.
+- [x] Crear, editar y eliminar elementos de wishlist con visibilidad controlada.
 - [ ] Cerrar inscripciones manualmente.
 - [ ] Ejecutar sorteo manual.
 - [ ] Consultar revelación propia.

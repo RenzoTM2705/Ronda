@@ -15,6 +15,13 @@
       "when": 1796104088409,
       "tag": "0001_black_reptil",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796174800843,
+      "tag": "0002_awesome_wolf_cub",
+      "breakpoints": true
     }
   ]
 }

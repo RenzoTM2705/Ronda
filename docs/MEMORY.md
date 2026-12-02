@@ -17,6 +17,7 @@
 - **Hosting: Vercel (frontend) + Render (backend) + Supabase (DB) — D-026.**
 - **Auth V1: Better Auth + username plugin (D-027).** username + password. Email opcional solo formato (D-023). Sin OAuth. Sin recuperación (D-024).
 - **Registro sin email: endpoint propio sobre Better Auth (D-028).** No se usan correos ficticios.
+- **Preferencias privadas y wishlist con visibilidad `private|assigned|group` (D-029), privada por defecto.**
 - Backend: Hono en Render; tablas Better Auth `user`, `session`, `account`, `verification` con Drizzle; migraciones en `server/migrations`.
 - Enlace de acceso a cuenta: condicionado, no en flujo base (D-021).
 
@@ -39,7 +40,7 @@
 - Priorizar frontend de alta calidad sin descuidar funcionamiento real.
 
 ## Estado
-- Fase: Fase 1 cerrada; Fase 2 + Fase 3 completadas en local.
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3, D-001…D-028.
-- Próximo: Fase 4 (preferencias + wishlist).
+- Fase: Fase 1 cerrada; Fase 2, Fase 3 y Fase 4 completadas en local.
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, Fase 2 + Fase 3 + Fase 4, D-001…D-029.
+- Próximo: Fase 5 (sorteo seguro y asignaciones).
 - Bloqueos: ninguno para desarrollar. Producción pendiente. Deuda: P-002, P-006, P-007, P-008.

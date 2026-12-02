@@ -49,6 +49,7 @@ Estados: **APROBADA**, **APROBADA PARCIAL/CONDICIONADA**, **PENDIENTE**, **DESCA
 |---|---|---|
 | D-027 | Solución de auth V1 | **APROBADA:** **Better Auth + username plugin**, sesiones en PostgreSQL Supabase vía adapter oficial. Password con `scrypt`/bcrypt interno de Better Auth. `email` opcional nullable (D-023), nunca identificador de login. Sin OAuth. Sin recuperación en V1 (D-024). Rate limiting añadido por nosotros. |
 | D-028 | Registro sin email sobre Better Auth | **APROBADA:** Better Auth exige `email` en su endpoint de registro, así que RONDA añade `POST /api/auth/sign-up/username`. Reutiliza el hash de contraseña, `linkAccount`, `createSession` y `setSessionCookie` de Better Auth; no reimplementa criptografía ni sesiones. `email` se guarda como `NULL` y nunca se usa para login. No se usan correos ficticios. Revisar el endpoint al actualizar Better Auth. |
+| D-029 | Visibilidad de preferencias y wishlist | **APROBADA (derivada de D-010, D-011 y D-017):** las preferencias son privadas de su dueño hasta el sorteo; el gifter las verá en Fase 5. La wishlist tiene visibilidad elegida por su dueño: `private` (por defecto), `assigned` (solo quien le regale, efectivo desde Fase 5) o `group` (todo el grupo, opt-in explícito). Nunca se expone la wishlist al grupo por defecto (D-017). |
 
 ## Descartadas para V1
 - IA para sugerencias de regalos.

@@ -42,6 +42,8 @@
 
 **Gate:** cada participante solo edita/consulta lo permitido.
 
+**Estado:** completada en local (2026-12-01); smoke de autorización y visibilidad verde. Pendiente revisión visual.
+
 ## Fase 5 — Sorteo seguro
 - Cerrar inscripciones manualmente.
 - Algoritmo server-side.

@@ -42,6 +42,7 @@ Fuera de V1: IA, Spotify, otros eventos, pagos, chat y app nativa.
 - **Backend en Render** (D-026). Frontend en Vercel. DB en Supabase.
 - **Better Auth + username plugin** como solución de auth (D-027).
 - **Registro sin email** mediante endpoint propio sobre Better Auth (D-028); sin correos ficticios.
+- **Preferencias privadas por intercambio; wishlist con visibilidad `private|assigned|group`, privada por defecto (D-029).**
 
 ## Pendientes técnicos bloqueantes
 Ninguno bloquea la V1.
@@ -54,7 +55,7 @@ Ninguno bloquea la V1.
 5. **P-008 — Entorno de producción:** falta crear Supabase, definir secretos en Render y confirmar orígenes de Vercel (Fase 7).
 
 ## Estado del proyecto
-- Fase: **Fase 1 cerrada**; **Fase 2 y Fase 3 completadas en local** (landing + dashboard + routing).
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, landing responsive, dashboard, intercambios e invitaciones, D-001…D-028.
-- Próximo: Fase 4 — preferencias por intercambio + wishlist.
+- Fase: **Fase 1 cerrada**; **Fases 2, 3 y 4 completadas en local** (landing + dashboard + intercambios + invitaciones + preferencias/wishlist).
+- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, landing responsive, dashboard, intercambios e invitaciones, preferencias y wishlist, D-001…D-029.
+- Próximo: Fase 5 — sorteo seguro y asignaciones.
 - Bloqueos: ninguno para desarrollar. Producción pendiente (Fase 7); credenciales de Supabase ya disponibles.

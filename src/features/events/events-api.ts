@@ -31,6 +31,7 @@ export interface EventMember {
     username: string | null;
     role: MemberRole;
     joinedAt: string;
+    wishlistGroupVisible: boolean;
 }
 
 export interface EventDetail extends RondaEvent {
@@ -59,6 +60,77 @@ export interface EventFormInput {
     currency: string;
     rules: string | null;
     status: 'draft' | 'open';
+}
+
+export type WishlistVisibility = 'private' | 'assigned' | 'group';
+
+export interface ParticipantPreferences {
+    id: string;
+    eventId: string;
+    userId: string;
+    likes: string | null;
+    dislikes: string | null;
+    giftIdeas: string | null;
+    sizes: string | null;
+    notes: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface PreferencesInput {
+    likes: string | null;
+    dislikes: string | null;
+    giftIdeas: string | null;
+    sizes: string | null;
+    notes: string | null;
+}
+
+export interface WishlistItemData {
+    id: string;
+    wishlistId: string;
+    title: string;
+    url: string | null;
+    priceCents: number | null;
+    notes: string | null;
+    sortOrder: number;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface WishlistItemInput {
+    title: string;
+    url: string | null;
+    priceCents: number | null;
+    notes: string | null;
+}
+
+export interface OwnWishlist {
+    id: string;
+    eventId: string;
+    userId: string;
+    visibility: WishlistVisibility;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface MyWishlistResponse {
+    wishlist: OwnWishlist;
+    items: WishlistItemData[];
+}
+
+export interface SharedWishlistResponse {
+    owner: {
+        userId: string;
+        name: string;
+        username: string | null;
+    };
+    currency: string;
+    wishlist: {
+        id: string;
+        visibility: WishlistVisibility;
+        updatedAt: string;
+    };
+    items: WishlistItemData[];
 }
 
 export function listEvents() {
@@ -122,5 +194,75 @@ export function joinEvent(token: string) {
     return apiFetch<{ eventId: string; alreadyJoined: boolean }>(
         `/api/join/${encodeURIComponent(token)}`,
         { method: 'POST' },
+    );
+}
+
+// --------------------------- Preferencias (Fase 4) ---------------------------
+
+export function getMyPreferences(eventId: string) {
+    return apiFetch<{ preferences: ParticipantPreferences | null }>(
+        `/api/events/${encodeURIComponent(eventId)}/preferences`,
+    ).then((data) => data.preferences);
+}
+
+export function saveMyPreferences(
+    eventId: string,
+    input: PreferencesInput,
+) {
+    return apiFetch<{ preferences: ParticipantPreferences }>(
+        `/api/events/${encodeURIComponent(eventId)}/preferences`,
+        { method: 'PUT', body: JSON.stringify(input) },
+    ).then((data) => data.preferences);
+}
+
+// ----------------------------- Wishlist (Fase 4) -----------------------------
+
+export function getMyWishlist(eventId: string) {
+    return apiFetch<MyWishlistResponse>(
+        `/api/events/${encodeURIComponent(eventId)}/wishlist`,
+    );
+}
+
+export function setWishlistVisibility(
+    eventId: string,
+    visibility: WishlistVisibility,
+) {
+    return apiFetch<{ wishlist: OwnWishlist }>(
+        `/api/events/${encodeURIComponent(eventId)}/wishlist`,
+        { method: 'PUT', body: JSON.stringify({ visibility }) },
+    ).then((data) => data.wishlist);
+}
+
+export function addWishlistItem(
+    eventId: string,
+    input: WishlistItemInput,
+) {
+    return apiFetch<{ item: WishlistItemData }>(
+        `/api/events/${encodeURIComponent(eventId)}/wishlist/items`,
+        { method: 'POST', body: JSON.stringify(input) },
+    ).then((data) => data.item);
+}
+
+export function updateWishlistItem(
+    eventId: string,
+    itemId: string,
+    input: Partial<WishlistItemInput>,
+) {
+    return apiFetch<{ item: WishlistItemData }>(
+        `/api/events/${encodeURIComponent(eventId)}/wishlist/items/${encodeURIComponent(itemId)}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+    ).then((data) => data.item);
+}
+
+export function deleteWishlistItem(eventId: string, itemId: string) {
+    return apiFetch<{ deleted: boolean }>(
+        `/api/events/${encodeURIComponent(eventId)}/wishlist/items/${encodeURIComponent(itemId)}`,
+        { method: 'DELETE' },
+    );
+}
+
+export function getMemberWishlist(eventId: string, memberId: string) {
+    return apiFetch<SharedWishlistResponse>(
+        `/api/events/${encodeURIComponent(eventId)}/members/${encodeURIComponent(memberId)}/wishlist`,
     );
 }
