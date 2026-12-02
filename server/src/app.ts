@@ -72,7 +72,7 @@ export function createApp() {
         });
     });
 
-    // Fase 3: intercambios e invitaciones.
+    // Intercambios e invitaciones.
     app.route('/api/events', eventsRouter);
     app.route('/api/join', joinRouter);
 

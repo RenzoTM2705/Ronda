@@ -234,7 +234,7 @@ export function LandingPage() {
                                 Privacidad
                             </p>
                             <h2 className="mt-4 text-3xl font-semibold text-text sm:text-4xl">
-                                El secreto se queda entre vosotros.
+                                El secreto se queda entre ustedes.
                             </h2>
                             <p className="mt-4 max-w-xl leading-relaxed text-text-muted">
                                 La gracia del amigo secreto está en no saber.

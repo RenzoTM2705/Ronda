@@ -12,7 +12,7 @@
 - React + TypeScript + Vite.
 - Tailwind CSS.
 - Motion.
-- React Three Fiber + Drei, solo si aporta valor (landing/revelación, D-018).
+- Animación CSS 3D en la revelación, sin dependencias 3D adicionales (D-018).
 - React Hook Form + Zod.
 - TanStack Query.
 - Zustand solo para estado global de UI que realmente lo requiera.
@@ -43,20 +43,19 @@ Tablas de autenticación ya implementadas (Better Auth + Drizzle, migración `se
 - `account` — credenciales (`providerId = 'credential'`, hash de contraseña), FK a `user`.
 - `verification` — reservada para futuras verificaciones; no se usa en V1.
 
-Tablas de dominio Fase 3 implementadas (migración `server/migrations/0001_*.sql`):
+Tablas de dominio (migración `server/migrations/0001_*.sql`):
 - `events` — `uuid`, organizador, nombre, descripción, fecha, presupuesto (céntimos), moneda, reglas, `status` (`draft|open|closed|drawn|completed|cancelled`), timestamps.
 - `event_participants` — `eventId`, `userId`, `role` (`organizer|participant`), `UNIQUE(event_id, user_id)`.
 - `event_invitations` — `eventId`, `token_hash` (SHA-256, único), `created_by`, `expires_at`, `revoked_at`. El token en claro no se persiste.
 
-Tablas de dominio Fase 4 implementadas (migración `server/migrations/0002_*.sql`):
+Tablas de dominio (migración `server/migrations/0002_*.sql`):
 - `participant_preferences` — preferencias por evento y usuario (gustos, cosas a evitar, ideas, tallas, notas), `UNIQUE(event_id, user_id)`.
 - `wishlists` — una por evento y usuario, `visibility` (`private|assigned|group`, por defecto `private`), `UNIQUE(event_id, user_id)`, CHECK de visibilidad.
 - `wishlist_items` — título, URL http(s), precio en céntimos, notas y orden; CHECK de precio y longitud.
 
-Tablas de dominio Fase 5 implementadas (migración `server/migrations/0003_*.sql`):
+Tablas de dominio (migración `server/migrations/0003_*.sql`):
 - `draws` — `uuid` como clave de idempotencia, `event_id`, `created_by`, `participant_count`, `algorithm_version`, `superseded_at`; índice parcial único de sorteo activo por evento.
 - `gift_assignments` — `draw_id`, `giver_id`, `recipient_id`, `revealed_at`; CHECK de no autoasignación y `UNIQUE(draw_id, giver_id|recipient_id)`.
-- `audit_logs` — prevista para una fase posterior; no creada aún.
 
 Restricciones mínimas:
 - Un usuario no participa dos veces en el mismo evento.
@@ -82,6 +81,8 @@ Restricciones mínimas:
 - Re-sorteo (D-016): permitido antes de revelación, prohibido después, idempotente por `draw_id`.
 - Implementación actual: `ronda_perform_draw(uuid, text, uuid)` con `SECURITY DEFINER`, `search_path = public, pg_temp`, `FOR UPDATE` sobre el evento y `REVOKE` de ejecución a `PUBLIC`, `anon` y `authenticated`. RLS activa sin políticas en `draws` y `gift_assignments`.
 - `POST /api/events/:id/draw` devuelve únicamente metadatos (`id`, `participantCount`, `createdAt`, `revealedCount`, `canRedraw`), nunca orígenes ni destinatarios.
+- `POST /api/events/:id/reveal` lee solo la fila donde el usuario autenticado es `giver_id` del sorteo activo, marca `revealed_at` de forma idempotente y devuelve el destinatario con sus preferencias y la wishlist que haya compartido. No acepta ids de usuario desde el cliente.
+- La wishlist `assigned` solo se sirve al gifter del sorteo activo; `private` nunca se sirve a terceros y `group` se sirve a cualquier miembro.
 
 No confiar en el cliente para elegir participantes, destinatarios, roles o estado del sorteo.
 
@@ -118,7 +119,7 @@ Estructura real en `src/`:
 - `src/services`: cliente de API.
 - `src/hooks`, `src/lib`, `src/styles`, `src/assets`.
 
-Rutas de API del intercambio (Fase 3 + Fase 4 + Fase 5):
+Rutas de API del intercambio:
 - `GET/POST /api/events`, `GET/PATCH /api/events/:id`
 - `POST /api/events/:id/invitations`, `GET /api/events/:id/invitations`, `DELETE /api/events/:id/invitations/:invitationId`
 - `GET/PUT /api/events/:id/preferences`
@@ -126,20 +127,22 @@ Rutas de API del intercambio (Fase 3 + Fase 4 + Fase 5):
 - `GET /api/events/:id/members/:userId/wishlist`
 - `POST /api/events/:id/close`
 - `POST /api/events/:id/draw`, `GET /api/events/:id/draw` (solo organizador; solo metadatos)
+- `POST /api/events/:id/reveal` (solo la asignación propia)
 
-Rutas de frontend (Fase 2 + Fase 3 + Fase 4):
+Rutas de frontend:
 - `/` landing pública
 - `/login`, `/register` (alias visual del mismo `AuthPanel`)
 - `/dashboard` protegida (`RequireAuth`)
 - `/events/new`, `/events/:id`, `/events/:id/edit` protegidas
 - `/events/:id/preferences` protegida (preferencias y wishlist propias)
-- `/events/:id/members/:userId/wishlist` protegida (solo si la wishlist es `group` o propia)
+- `/events/:id/members/:userId/wishlist` protegida (wishlist `group`, propia o `assigned` para su gifter)
+- `/events/:id/reveal` protegida (revelación de la asignación propia)
 - `/join/:token` protegida con `?next=` seguro
 - `*` 404
 
-El sorteo se controla desde `DrawPanel` dentro de `/events/:id`, visible solo para el organizador. La revelación propia se añadirá en Fase 6.
+El sorteo se controla desde `DrawPanel` dentro de `/events/:id`, visible solo para el organizador. La revelación se sirve en `RevealPage` y solo muestra la asignación del usuario autenticado.
 
-Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-current`, título por página. `vercel.json` reescribe `/(.*)` a `index.html`. Si las fases posteriores necesitan parámetros (`/events/:id`) o loaders, migrar a React Router con aprobación.
+Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-current`, título por página. `vercel.json` reescribe `/(.*)` a `index.html`.
 
 ## 9. Operación
 - `.env.example` sin secretos.
@@ -156,4 +159,4 @@ Las cookies de sesión usan `SameSite=Lax` (D-026). El navegador solo las envía
 1. **Subdominios del mismo dominio** (recomendado): `app.dominio.com` + `api.dominio.com` (Vercel + Render con dominio propio).
 2. **Proxy same-origin en Vercel:** reescribir `/api/*` hacia Render para que el navegador vea un único origen.
 
-No cambiar a `SameSite=None` sin nueva aprobación, porque modifica D-026 y amplía la exposición CSRF. Verificar el flujo real en navegador tras desplegar (el smoke test por HTTP no evalúa SameSite).
+No cambiar a `SameSite=None` sin nueva aprobación, porque modifica D-026 y amplía la exposición CSRF. Verificar el flujo real en navegador tras desplegar (la verificación por HTTP no evalúa SameSite).

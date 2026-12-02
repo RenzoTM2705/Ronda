@@ -61,9 +61,9 @@ Cada componente interactivo debe tener estados default, hover, focus-visible, ac
 - No utilizar claims, testimonios ni métricas inventadas.
 
 ## 7. Revelación 3D
-- Puede usar React Three Fiber + Drei si se aprueba y resulta viable.
-- Escena breve, optimizada y con fallback 2D.
-- Cargar recursos bajo demanda; no bloquear la app.
+- Animación CSS 3D con perspectiva, giro de tarjeta y transición de opacidad.
+- Fallback sin movimiento cuando `prefers-reduced-motion` está activo.
+- No bloquear la app con recursos externos.
 - No mostrar información de destinatario antes de la acción explícita de revelar.
 - El dato se solicita al servidor solo para el participante autenticado.
 - Respetar `prefers-reduced-motion`, teclado y lectores de pantalla.

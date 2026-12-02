@@ -17,6 +17,7 @@ import { EventDetailPage } from '@/features/events/EventDetailPage';
 import { JoinPage } from '@/features/events/JoinPage';
 import { MemberWishlistPage } from '@/features/events/MemberWishlistPage';
 import { PreferencesPage } from '@/features/events/PreferencesPage';
+import { RevealPage } from '@/features/events/RevealPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 
@@ -59,7 +60,7 @@ function RouteEffects() {
 function AppRoutes() {
     const pathname = usePathname();
 
-    // Fase 3 — intercambios e invitaciones (rutas dinámicas).
+    // Intercambios e invitaciones (rutas dinámicas).
     if (pathname === '/events/new') {
         return (
             <RequireAuth>
@@ -78,7 +79,7 @@ function AppRoutes() {
         );
     }
 
-    // Fase 4 — preferencias y wishlist.
+    // Preferencias y wishlist.
     const preferencesParams = matchPath('/events/:id/preferences', pathname);
 
     if (preferencesParams?.id) {
@@ -105,6 +106,16 @@ function AppRoutes() {
         );
     }
 
+    const revealParams = matchPath('/events/:id/reveal', pathname);
+
+    if (revealParams?.id) {
+        return (
+            <RequireAuth>
+                <RevealPage eventId={revealParams.id} />
+            </RequireAuth>
+        );
+    }
+
     const eventParams = matchPath('/events/:id', pathname);
 
     if (eventParams?.id) {
@@ -114,7 +125,6 @@ function AppRoutes() {
             </RequireAuth>
         );
     }
-
     const joinParams = matchPath('/join/:token', pathname);
 
     if (joinParams?.token) {

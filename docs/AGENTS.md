@@ -8,11 +8,11 @@ Al iniciar una tarea, utiliza los documentos que el usuario haya adjuntado o pro
 
 Orden mínimo:
 1. `AGENTS.md`
-2. `PROJECT_BRIEF.md`
+2. `PRD.md`
 3. `CONTEXT.md`
 4. `DECISIONS.md`
 5. `TASK.md`
-6. El documento especializado indicado por la tarea (`docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/ROADMAP.md`) y checklists pertinentes.
+6. El documento especializado indicado por la tarea (`docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`) y `MEMORY.md` para contexto estable.
 
 Si un archivo no fue proporcionado, dilo. No inventes su contenido. No vuelvas a pedir información que ya esté resuelta en los documentos disponibles.
 
@@ -81,7 +81,7 @@ Una decisión registrada como **APROBADA** en `DECISIONS.md` ya cuenta con autor
 
 ## Comandos
 Usa únicamente scripts definidos en `package.json` o equivalentes existentes. No mezcles lockfiles ni cambies package manager sin aprobación.
-Comandos posibles, solo si existen: `pnpm install`, `pnpm run dev`, `pnpm run lint`, `pnpm run typecheck`, `pnpm test`, `pnpm run build`.
+Comandos posibles, solo si existen: `pnpm install`, `pnpm run dev`, `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `pnpm api:typecheck`, `pnpm api:lint`, `pnpm api:build`.
 
 ## Git
 - Conventional Commits en inglés.

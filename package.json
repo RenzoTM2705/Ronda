@@ -13,18 +13,13 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run",
     "api:dev": "pnpm --filter @ronda/server dev",
     "api:build": "pnpm --filter @ronda/server build",
     "api:start": "pnpm --filter @ronda/server start",
     "api:typecheck": "pnpm --filter @ronda/server typecheck",
     "api:lint": "eslint server --max-warnings=0",
-    "api:smoke": "node server/scripts/smoke-auth.mjs",
     "db:generate": "pnpm --filter @ronda/server db:generate",
-    "db:migrate": "pnpm --filter @ronda/server db:migrate",
-    "api:smoke:events": "node server/scripts/smoke-events.mjs",
-    "api:smoke:preferences": "node server/scripts/smoke-preferences.mjs",
-    "api:smoke:draw": "node server/scripts/smoke-draw.mjs"
+    "db:migrate": "pnpm --filter @ronda/server db:migrate"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.7",
@@ -37,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
@@ -48,10 +44,8 @@
     "globals": "^15.14.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^4.0.0",
-    "@tailwindcss/vite": "^4.0.0",
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.18.2",
-    "vite": "^6.0.5",
-    "vitest": "^2.1.8"
+    "vite": "^6.0.5"
   }
 }

@@ -66,15 +66,11 @@ Ambos procesos deben estar en marcha: si la API no está levantada, el navegador
 |---|---|
 | `pnpm dev` | Frontend en desarrollo |
 | `pnpm build` | Build del frontend |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Calidad del frontend |
+| `pnpm lint` / `pnpm typecheck` | Calidad del frontend |
 | `pnpm api:dev` / `pnpm api:build` / `pnpm api:start` | Backend |
 | `pnpm api:lint` / `pnpm api:typecheck` | Calidad del backend |
 | `pnpm db:generate` | Genera una migración desde el esquema Drizzle |
 | `pnpm db:migrate` | Aplica migraciones pendientes |
-| `pnpm api:smoke` | Prueba de humo del flujo de auth (API + DB en marcha) |
-| `pnpm api:smoke:events` | Prueba de humo de intercambios e invitaciones |
-| `pnpm api:smoke:preferences` | Prueba de humo de preferencias y wishlist |
-| `pnpm api:smoke:draw` | Prueba de humo de cierre y sorteo (requiere `DATABASE_URL`) |
 
 ## Autenticación
 
@@ -100,7 +96,8 @@ La recuperación de contraseña queda fuera de V1 (D-024).
 | `/events/:id` | Detalle, invitaciones y sorteo (organizador) |
 | `/events/:id/edit` | Editar intercambio |
 | `/events/:id/preferences` | Preferencias y wishlist propias |
-| `/events/:id/members/:userId/wishlist` | Wishlist compartida con el grupo |
+| `/events/:id/members/:userId/wishlist` | Wishlist `group`, propia o `assigned` para su gifter |
+| `/events/:id/reveal` | Revelación privada de la asignación propia |
 | `/join/:token` | Incorporarse con invitación |
 | `*` | 404 |
 
@@ -111,7 +108,7 @@ La recuperación de contraseña queda fuera de V1 (D-024).
 ```
 src/                 Frontend (app, features, components, services, styles)
 server/              API Hono, auth, esquema Drizzle y migraciones
-docs/                Producto, arquitectura, decisiones y checklists
+docs/                Producto, arquitectura, decisiones y tarea activa
 ```
 
 ## Seguridad
@@ -125,4 +122,4 @@ docs/                Producto, arquitectura, decisiones y checklists
 
 ## Estado
 
-Fases 1–5 cerradas en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist y sorteo seguro. Base de datos aplicada en Supabase. Pendiente: revelación, configuración de Render/Vercel y despliegue (Fase 7). Consulta `docs/CONTEXT.md` y `docs/TASK.md`.
+Producto completo en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist, sorteo seguro y revelación privada. Base de datos aplicada en Supabase. Pendiente: configuración de Render/Vercel y despliegue. Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

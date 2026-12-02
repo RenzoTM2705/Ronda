@@ -50,6 +50,40 @@ export interface DrawSummary {
     canRedraw: boolean;
 }
 
+export interface RevealedPreferences {
+    likes: string | null;
+    dislikes: string | null;
+    giftIdeas: string | null;
+    sizes: string | null;
+    notes: string | null;
+}
+
+export interface RevealedAssignment {
+    drawId: string;
+    revealedAt: string;
+    recipient: {
+        userId: string;
+        name: string;
+        username: string | null;
+    };
+    preferences: RevealedPreferences | null;
+    wishlist: {
+        visibility: WishlistVisibility;
+        items: WishlistItemData[];
+    };
+}
+
+export interface RevealResponse {
+    assignment: RevealedAssignment;
+    event: {
+        id: string;
+        name: string;
+        eventDate: string | null;
+        budgetCents: number | null;
+        currency: string;
+    };
+}
+
 export interface EventInvitation {
     id: string;
     eventId: string;
@@ -173,7 +207,7 @@ export function updateEvent(
     ).then((data) => data.event);
 }
 
-// ------------------------------- Sorteo (Fase 5) -----------------------------
+// ---------------------------------- Sorteo ----------------------------------
 
 export function closeEvent(eventId: string) {
     return apiFetch<{ event: RondaEvent }>(
@@ -193,6 +227,13 @@ export function getDrawSummary(eventId: string) {
     return apiFetch<{ draw: DrawSummary | null }>(
         `/api/events/${encodeURIComponent(eventId)}/draw`,
     ).then((data) => data.draw);
+}
+
+export function revealMyAssignment(eventId: string) {
+    return apiFetch<RevealResponse>(
+        `/api/events/${encodeURIComponent(eventId)}/reveal`,
+        { method: 'POST' },
+    );
 }
 
 export function createInvitation(eventId: string, expiresInDays = 30) {
@@ -230,7 +271,7 @@ export function joinEvent(token: string) {
     );
 }
 
-// --------------------------- Preferencias (Fase 4) ---------------------------
+// ------------------------------- Preferencias -------------------------------
 
 export function getMyPreferences(eventId: string) {
     return apiFetch<{ preferences: ParticipantPreferences | null }>(
@@ -248,7 +289,7 @@ export function saveMyPreferences(
     ).then((data) => data.preferences);
 }
 
-// ----------------------------- Wishlist (Fase 4) -----------------------------
+// -------------------------------- Wishlist ----------------------------------
 
 export function getMyWishlist(eventId: string) {
     return apiFetch<MyWishlistResponse>(

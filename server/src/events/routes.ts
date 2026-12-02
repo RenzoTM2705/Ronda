@@ -33,6 +33,7 @@ import {
     listEventsForUser,
     listInvitations,
     performDraw,
+    revealMyAssignment,
     revokeInvitation,
     saveMyPreferences,
     setMyWishlistVisibility,
@@ -123,6 +124,13 @@ eventsRouter.get('/:id/draw', async (c) => {
     return c.json({ draw });
 });
 
+eventsRouter.post('/:id/reveal', async (c) => {
+    const eventId = parseEventId(c.req.param('id'));
+    const result = await revealMyAssignment(eventId, c.get('user').id);
+
+    return c.json(result);
+});
+
 // ------------------------------- Invitaciones ------------------------------
 
 eventsRouter.post('/:id/invitations', async (c) => {
@@ -158,7 +166,7 @@ eventsRouter.delete('/:id/invitations/:invitationId', async (c) => {
     return c.json({ invitation });
 });
 
-// --------------------------- Preferencias (Fase 4) ---------------------------
+// ------------------------------- Preferencias -------------------------------
 
 eventsRouter.get('/:id/preferences', async (c) => {
     const eventId = parseEventId(c.req.param('id'));
@@ -180,7 +188,7 @@ eventsRouter.put('/:id/preferences', async (c) => {
     return c.json({ preferences });
 });
 
-// ----------------------------- Wishlist (Fase 4) -----------------------------
+// -------------------------------- Wishlist ----------------------------------
 
 eventsRouter.get('/:id/wishlist', async (c) => {
     const eventId = parseEventId(c.req.param('id'));
