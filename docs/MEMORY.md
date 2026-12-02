@@ -27,7 +27,7 @@
 - No usar correo falso para simular autenticación sin email.
 - No debilitar seguridad para cumplir plazo.
 - No implementar otros módulos de eventos en V1.
-- DeepSeek Web no conserva memoria entre conversaciones: actualizar archivos de continuidad.
+- Las sesiones no comparten memoria automáticamente: los documentos de continuidad deben bastar para retomar el trabajo.
 - **Rate limiting obligatorio desde MVP** en Render (no serverless, no gratis por defecto).
 - **Cookies `HttpOnly` + `Secure` + `SameSite=Lax`**, CORS con `origin` explícito (nunca `*` con `credentials: true`).
 

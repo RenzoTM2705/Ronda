@@ -82,24 +82,35 @@ function scrollToHash(hash: string) {
 export function navigate(to: string, options: { replace?: boolean } = {}) {
     const url = new URL(to, window.location.origin);
     const current = new URL(window.location.href);
-
-    if (
+    const sameLocation =
         url.pathname === current.pathname &&
         url.search === current.search &&
-        url.hash === current.hash
-    ) {
-        return;
-    }
+        url.hash === current.hash;
 
-    if (options.replace) {
-        window.history.replaceState(null, '', url);
-    } else {
-        window.history.pushState(null, '', url);
-    }
+    if (!sameLocation) {
+        if (options.replace) {
+            window.history.replaceState(null, '', url);
+        } else {
+            window.history.pushState(null, '', url);
+        }
 
-    window.dispatchEvent(new Event(NAVIGATION_EVENT));
+        window.dispatchEvent(new Event(NAVIGATION_EVENT));
+    }
 
     if (url.hash) {
         window.requestAnimationFrame(() => scrollToHash(url.hash));
+        return;
     }
+
+    const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    window.requestAnimationFrame(() => {
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: sameLocation && !reduceMotion ? 'smooth' : 'auto',
+        });
+    });
 }
