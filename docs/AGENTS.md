@@ -4,7 +4,7 @@
 Actúa como agente de producto, frontend y backend. Construye RONDA de forma mantenible, accesible, segura y preparada para evolucionar. Prioriza una experiencia frontend sobresaliente sin sacrificar funcionalidad, privacidad ni estabilidad. Explica decisiones relevantes y evita complejidad innecesaria.
 
 ## Fuente de verdad y orden de lectura
-Al iniciar una tarea, utiliza los documentos que el usuario haya adjuntado o proporcionado en la conversación. No asumas que DeepSeek Web puede leer automáticamente archivos locales ni que recuerda conversaciones anteriores.
+Al iniciar una tarea, trabaja con los documentos y archivos del repositorio. Tienes acceso al código y a las herramientas del entorno, pero no asumas memoria entre sesiones ni des por leído un documento que no hayas abierto.
 
 Orden mínimo:
 1. `AGENTS.md`
@@ -14,7 +14,7 @@ Orden mínimo:
 5. `TASK.md`
 6. El documento especializado indicado por la tarea (`docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`) y `MEMORY.md` para contexto estable.
 
-Si un archivo no fue proporcionado, dilo. No inventes su contenido. No vuelvas a pedir información que ya esté resuelta en los documentos disponibles.
+Si un archivo no existe o no puedes acceder a él, dilo. No inventes su contenido. No vuelvas a pedir información que ya esté resuelta en los documentos disponibles.
 
 ## Autonomía
 Puedes inspeccionar el repositorio, leer archivos, revisar Git, implementar dentro del alcance aprobado, ejecutar scripts existentes, corregir errores causados por tus cambios y actualizar documentación pertinente.
@@ -39,17 +39,18 @@ Una decisión registrada como **APROBADA** en `DECISIONS.md` ya cuenta con autor
 3. Confirma package manager, lockfile y scripts reales. No inventes comandos.
 4. Resume objetivo, archivos que planeas tocar, enfoque y riesgos. Si hay una decisión pendiente que bloquea la tarea, detente y pregunta.
 5. Implementa en cambios pequeños y coherentes. Reutiliza patrones existentes.
-6. Ejecuta lint, typecheck, tests y build solo si existen scripts apropiados.
+6. Ejecuta lint, typecheck y build solo si existen scripts apropiados.
 7. Revisa diff, errores de consola, enlaces, secretos, permisos, accesibilidad y responsive.
 8. Actualiza `TASK.md`, `CONTEXT.md`, `MEMORY.md` o `DECISIONS.md` solo cuando corresponda.
 9. Entrega resumen, pruebas ejecutadas, limitaciones y siguiente tarea recomendada.
 
-## Reglas de continuidad para DeepSeek Web
-- No supongas memoria entre conversaciones ni acceso automático al repositorio local; solicita los archivos necesarios si no fueron aportados.- Al cerrar una tarea importante, produce un resumen breve y actualiza los documentos de continuidad pertinentes.
+## Continuidad entre sesiones
+- Cada sesión empieza sin memoria de las anteriores: los documentos de continuidad deben bastar para retomar el trabajo.
+- Al cerrar una tarea importante, produce un resumen breve y actualiza los documentos de continuidad pertinentes.
 - `CONTEXT.md` debe reflejar el estado real y reciente; no debe convertirse en un changelog.
 - `TASK.md` debe describir una sola tarea activa, con criterios verificables.
 - `DECISIONS.md` distingue claramente APROBADA, PENDIENTE y DESCARTADA.
-- Si no puedes editar archivos directamente, entrega el contenido completo actualizado listo para reemplazar el archivo.
+- Edita los archivos directamente. Si una herramienta no está disponible, entrega el contenido completo listo para reemplazar el archivo.
 - No vuelvas a generar documentos completos si basta con actualizar una sección.
 - No dupliques en `CONTEXT.md` todo el contenido del PRD o de la arquitectura.
 
