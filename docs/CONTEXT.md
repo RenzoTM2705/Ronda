@@ -57,5 +57,5 @@ Ninguno bloquea la V1.
 ## Estado del proyecto
 - Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
 - Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-030.
-- Próximo: crear los servicios de Render y Vercel, elegir dominio o proxy y publicar (P-008).
-- Bloqueos: el despliegue requiere aprobación explícita, cuentas y decisión de dominio. La contraseña de la base debe rotarse antes de abrir al público.
+- Próximo: corregir el Build Command de Render con `--prod=false`, actualizar la contraseña de la base en `server/.env` y Render, publicar el proxy de Vercel y verificar el flujo público (P-008).
+- Bloqueos: la contraseña de `server/.env` devuelve `28P01`; el servicio de Render existe pero el primer build falló por `NODE_ENV=production`; los cambios del proxy (`vercel.json`, `src/lib/env.ts`, `server/src/app.ts`) están sin commit en `fase-7/despliegue`.

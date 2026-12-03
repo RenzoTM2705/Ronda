@@ -3,36 +3,43 @@
 # Los secretos no viven en este archivo: se configuran en el panel de Render
 # (Environment) o al aplicar el Blueprint, donde `sync: false` pide el valor.
 #
-# Uso: Render Dashboard > New > Blueprint > seleccionar este repositorio.
-# Requiere la rama `main` (fusionar `develop` antes de publicar).
+# Uso: Render Dashboard > New > Web Service > seleccionar este repositorio.
+# La rama de producción es `main`, la misma que publica Vercel.
 
 services:
-    - type: web
-        name: ronda-api
-        runtime: node
-        plan: free
-        region: virginia
-        branch: main
-        autoDeploy: true
-        buildCommand: pnpm install --frozen-lockfile && pnpm api:build
-        startCommand: pnpm api:start
-        healthCheckPath: /health
-        envVars:
-            - key: NODE_ENV
-              value: production
-            # Render usa 10000 por defecto; se fija para no depender de la
-            # detección automática del puerto.
-            - key: PORT
-              value: '10000'
-            # Cadena del pooler de sesión de Supabase
-            # (aws-2-us-east-1.pooler.supabase.com:5432, sslmode=require).
-            - key: DATABASE_URL
-              sync: false
-            - key: BETTER_AUTH_SECRET
-              sync: false
-            # URL pública de la API, siempre https en producción.
-            - key: BETTER_AUTH_URL
-              sync: false
-            # Origen del frontend en Vercel, siempre https.
-            - key: CORS_ORIGIN
-              sync: false
+  - type: web
+    name: ronda-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeploy: true
+    # NODE_ENV=production hace que pnpm omita devDependencies, y el build
+    # necesita TypeScript y @types/node. `--prod=false` los instala igual.
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm api:build
+    startCommand: pnpm api:start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Sin límite superior, el rango `engines` del package.json puede resolver
+      # a la última versión de Node. Se fija la misma major que en local.
+      - key: NODE_VERSION
+        value: 22.22.0
+      # Render usa 10000 por defecto; se fija para no depender de la
+      # detección automática del puerto.
+      - key: PORT
+        value: '10000'
+      # Cadena del pooler de sesión de Supabase
+      # (aws-2-us-east-1.pooler.supabase.com:5432, sslmode=require).
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      # Origen público que ve el navegador (Vercel). Better Auth valida
+      # contra él el Origin de las peticiones que llegan por el proxy.
+      - key: BETTER_AUTH_URL
+        sync: false
+      # Origen del frontend en Vercel, siempre https.
+      - key: CORS_ORIGIN
+        sync: false

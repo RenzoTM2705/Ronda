@@ -54,18 +54,23 @@ export function createApp() {
     });
 
     // Better Auth derives the client IP from X-Forwarded-For to enforce its
-    // rate limits per client. Render terminates TLS in front of the service and
-    // can forward a multi-hop chain, which Better Auth rejects (and then falls
-    // back to a single shared bucket) unless every proxy is listed in
-    // `trustedProxies`. Keeping only the last hop, the address Render appended,
-    // preserves per-client limits without trusting a client-supplied prefix.
+    // rate limits per client. A multi-value header is rejected (and becomes a
+    // single shared bucket) unless every proxy is listed in `trustedProxies`.
+    //
+    // Production traffic reaches this service through the Vercel rewrite, and
+    // Vercel overwrites X-Forwarded-For and X-Real-IP with the visitor address;
+    // it never forwards a client-supplied chain. Prefer X-Real-IP and fall back
+    // to the last X-Forwarded-For hop for direct requests. Either way Better
+    // Auth receives a single value, so the limit stays per client.
     app.on(['POST', 'GET'], '/api/auth/*', (c) => {
+        const realIp = c.req.header('x-real-ip')?.trim();
         const forwarded = c.req.header('x-forwarded-for');
         const hops = forwarded
             ?.split(',')
             .map((part) => part.trim())
             .filter(Boolean);
-        const clientIp = hops && hops.length > 0 ? hops[hops.length - 1] : null;
+        const clientIp =
+            realIp || (hops && hops.length > 0 ? hops[hops.length - 1] : null);
 
         if (clientIp && forwarded !== clientIp) {
             c.req.raw.headers.set('x-forwarded-for', clientIp);
