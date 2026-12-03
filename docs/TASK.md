@@ -21,7 +21,7 @@ La revisión automatizada en navegador está completada y sus hallazgos corregid
 - Rate limiting de auth corregido para proxies: la API usa `X-Real-IP` (que Vercel sobrescribe con el visitante) y cae al último salto de `X-Forwarded-For`, de modo que Better Auth recibe un solo valor y los límites son por cliente, no un único cupo compartido. Verificado: una IP agota su cupo y otra sigue entrando.
 - `render.yaml` creado (servicio `ronda-api`, región Virginia, plan gratuito, health check `/health`).
 - Frontend publicado en Vercel (`https://ronda-red-eight.vercel.app`).
-- `vercel.json` reescribe `/api/*` hacia `https://ronda-api.onrender.com/api/*`: el navegador ve un único origen y `SameSite=Lax` funciona sin dominio propio. `VITE_API_URL` pasa a ser opcional; sin ella el build usa el origen de la página y en desarrollo `localhost:3001`.
+- `vercel.json` reescribe `/api/*` hacia `https://ronda-pjjo.onrender.com/api/*`: el navegador ve un único origen y `SameSite=Lax` funciona sin dominio propio. `VITE_API_URL` pasa a ser opcional; sin ella el build usa el origen de la página y en desarrollo `localhost:3001`.
 
 ## Pendiente
 - [ ] Crear el **Web Service** en Render (no Static Site): `ronda-api`, Virginia, rama `main`, build `pnpm install --frozen-lockfile --prod=false && pnpm api:build`, start `pnpm api:start`, health check `/health`.

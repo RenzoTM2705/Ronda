@@ -2,7 +2,7 @@
     "rewrites": [
         {
             "source": "/api/:path*",
-            "destination": "https://ronda-api.onrender.com/api/:path*"
+            "destination": "https://ronda-pjjo.onrender.com/api/:path*"
         },
         { "source": "/(.*)", "destination": "/index.html" }
     ],
