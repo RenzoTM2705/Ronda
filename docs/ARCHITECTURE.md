@@ -159,10 +159,17 @@ Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-
 - La misma cadena sirve para `pnpm db:migrate` y para el runtime. `postgres.js` usa `prepare: false` y un pool pequeño (D-026).
 - El Data API queda inaccesible: todas las tablas tienen RLS activa y ninguna política.
 
-### Rate limiting detrás de Render
+### Rate limiting detrás de Vercel y Render
 - Better Auth calcula el límite por IP a partir de `X-Forwarded-For`. Si la cabecera llega con varios saltos y no hay `trustedProxies`, cae a un único cupo compartido.
-- La API reduce la cabecera al último salto (la IP que añade Render) antes de entregar la petición a Better Auth, de modo que el límite sigue siendo por cliente.
+- En producción el navegador llama a `/api/*` en el origen de Vercel y `vercel.json` lo reescribe a Render. Vercel **sobrescribe** `X-Forwarded-For` y `X-Real-IP` con la IP del visitante; no reenvía una cadena del cliente.
+- La API prefiere `X-Real-IP` y, si no existe, usa el último salto de `X-Forwarded-For`, de modo que Better Auth recibe un solo valor y el límite sigue siendo por cliente.
 - El almacén sigue siendo en memoria (P-007): se reinicia con el proceso.
+- Render es accesible también por su URL pública, así que un cliente directo podría falsificar `X-Real-IP` y elegir su cupo. No expone datos, pero si se quiere cerrar del todo, restringir el origen a tráfico de Vercel con un secreto compartido.
+
+### Build en Render
+- `NODE_ENV=production` se aplica también al build y pnpm omite `devDependencies`; `tsc` y `@types/node` desaparecen.
+- El build debe ser `pnpm install --frozen-lockfile --prod=false && pnpm api:build`.
+- `NODE_VERSION` se fija explícitamente para que el rango `engines` sin límite superior no resuelva a la última versión de Node.
 
 ### Render en plan gratuito
 - El servicio gratuito se suspende tras unos 15 minutos sin tráfico.
