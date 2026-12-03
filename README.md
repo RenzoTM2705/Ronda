@@ -138,7 +138,7 @@ pnpm api:start
 
 Variables obligatorias en Render: `NODE_ENV=production`, `NODE_VERSION=22.22.0`, `PORT=10000`, `DATABASE_URL` (pooler de sesión), `BETTER_AUTH_SECRET` (nuevo, ≥32 caracteres), `BETTER_AUTH_URL=https://ronda-red-eight.vercel.app` y `CORS_ORIGIN=https://ronda-red-eight.vercel.app`. Health check: `/health`. `render.yaml` describe el servicio `ronda-api`; los secretos se introducen en el panel, nunca en el archivo.
 
-Frontend (Vercel): framework Vite, build `pnpm build`, salida `dist`. `vercel.json` reescribe `/api/*` hacia `https://ronda-api.onrender.com/api/*`, de modo que el navegador usa un único origen y las cookies `SameSite=Lax` funcionan. Por eso `VITE_API_URL` es opcional: sin ella, el build usa el origen de la página; en desarrollo apunta a `http://localhost:3001`. Si el servicio de Render usa otro nombre, actualiza el destino en `vercel.json`.
+Frontend (Vercel): framework Vite, build `pnpm build`, salida `dist`. `vercel.json` reescribe `/api/*` hacia `https://ronda-pjjo.onrender.com/api/*`, de modo que el navegador usa un único origen y las cookies `SameSite=Lax` funcionan. Por eso `VITE_API_URL` es opcional: sin ella, el build usa el origen de la página; en desarrollo apunta a `http://localhost:3001`. Si el servicio de Render usa otro nombre, actualiza el destino en `vercel.json`.
 
 Aplicar migraciones contra la base de producción:
 
