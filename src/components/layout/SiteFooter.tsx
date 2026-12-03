@@ -1,8 +1,10 @@
 import { Link } from '@/components/Link';
 import { Logo } from '@/components/brand/Logo';
+import { useAuth } from '@/features/auth/useAuth';
 
 export function SiteFooter() {
     const year = new Date().getFullYear();
+    const { user } = useAuth();
 
     return (
         <footer className="border-t border-border/70 bg-background">
@@ -27,9 +29,15 @@ export function SiteFooter() {
                     <Link to="/#privacidad" className="hover:text-text">
                         Privacidad
                     </Link>
-                    <Link to="/login" className="hover:text-text">
-                        Entrar
-                    </Link>
+                    {user ? (
+                        <Link to="/dashboard" className="hover:text-text">
+                            Mi panel
+                        </Link>
+                    ) : (
+                        <Link to="/login" className="hover:text-text">
+                            Entrar
+                        </Link>
+                    )}
                 </nav>
 
                 <p className="text-xs text-text-subtle">© {year} RONDA</p>

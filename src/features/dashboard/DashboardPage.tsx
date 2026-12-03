@@ -21,6 +21,7 @@ import {
 import { signOut } from '@/features/auth/actions';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { formatEventDate } from '@/lib/date';
 import { listEvents, type EventStatus, type RondaEvent } from '@/features/events/events-api';
 
 const statusMeta: Record<
@@ -35,7 +36,7 @@ const statusMeta: Record<
     cancelled: { label: 'Cancelado', tone: 'danger' },
 };
 
-function formatDate(value: string | undefined) {
+function formatMonthYear(value: string | undefined) {
     if (!value) return null;
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return null;
@@ -77,7 +78,7 @@ function EventCard({ event }: { event: RondaEvent }) {
                 {event.eventDate ? (
                     <span className="inline-flex items-center gap-1.5">
                         <GiftIcon className="size-3.5" />
-                        {event.eventDate}
+                        {formatEventDate(event.eventDate)}
                     </span>
                 ) : null}
             </div>
@@ -121,7 +122,7 @@ export function DashboardPage() {
     if (!user) return null;
 
     const firstName = user.name.trim().split(/\s+/)[0] ?? user.name;
-    const memberSince = formatDate(user.createdAt?.toString());
+    const memberSince = formatMonthYear(user.createdAt?.toString());
 
     async function handleSignOut() {
         setAccountError(null);

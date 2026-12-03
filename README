@@ -120,6 +120,32 @@ docs/                Producto, arquitectura, decisiones y tarea activa
 
 > **Producción:** al usar `SameSite=Lax`, frontend y API deben compartir sitio registrable (`app.dominio.com` + `api.dominio.com`) o servirse bajo el mismo origen mediante un proxy en Vercel. Ver `docs/ARCHITECTURE.md` §9.
 
+## Despliegue en producción
+
+La base de producción vive en Supabase (proyecto **Ronda**, `us-east-1`). La conexión usa el pooler de sesión con `sslmode=require`; el host exacto se copia del panel de Supabase porque no se puede deducir de la región.
+
+API (`server/`):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm api:build
+pnpm api:start
+```
+
+Variables obligatorias en Render: `NODE_ENV=production`, `DATABASE_URL`, `BETTER_AUTH_SECRET` (nuevo, ≥32 caracteres), `BETTER_AUTH_URL` (https) y `CORS_ORIGIN` (https, separado por comas). `render.yaml` describe el servicio `ronda-api` (Virginia, plan gratuito, health check `/health`); los secretos se introducen en el panel, nunca en el archivo.
+
+Frontend (Vercel): framework Vite, build `pnpm build`, salida `dist`. `VITE_API_URL` se fija en el proyecto (se incorpora en tiempo de build).
+
+Aplicar migraciones contra la base de producción:
+
+```bash
+pnpm db:migrate
+```
+
+Antes de publicar, rota la contraseña de la base si se compartió por un canal inseguro y actualiza `server/.env` y las variables de Render. Ver `docs/TASK.md` para el estado y los pasos pendientes.
+
+> En este repositorio `server/.env` apunta hoy a la base de producción: `pnpm api:dev` escribe en ella. Para pruebas que creen o borren datos, usa un proyecto aparte.
+
 ## Estado
 
-Producto completo en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist, sorteo seguro y revelación privada. Base de datos aplicada en Supabase. Pendiente: configuración de Render/Vercel y despliegue. Consulta `docs/CONTEXT.md` y `docs/TASK.md`.
+Producto completo en local: fundaciones, landing + dashboard, intercambios + invitaciones, preferencias + wishlist, sorteo seguro y revelación privada. Base de producción en Supabase migrada y verificada. Pendiente: servicios de Render y Vercel, dominio o proxy y publicación. Consulta `docs/CONTEXT.md` y `docs/TASK.md`.

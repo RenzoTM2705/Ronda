@@ -23,7 +23,7 @@ Fuera de V1: IA, Spotify, otros eventos, pagos, chat y app nativa.
 - **Hosting**: Vercel (frontend) + Render (backend) + Supabase (DB).
 - **Package manager**: pnpm con workspace (`server/` como package).
 
-**Estado del repo:** producto completo en local. Frontend y backend compilan; auth, esquema Drizzle, intercambios, preferencias, wishlist, sorteo y revelación probados contra PostgreSQL real. Pendiente: despliegue en producción.
+**Estado del repo:** producto completo en local. Frontend y backend compilan; auth, esquema Drizzle, intercambios, preferencias, wishlist, sorteo y revelación probados contra PostgreSQL real y contra la base de producción. Revisión automatizada en navegador headless completada; revisión visual manual pendiente. Despliegue en curso.
 
 ## Decisiones cerradas
 - Nombre: RONDA. Tagline: «Cada encuentro tiene su historia.» Identidad: elegante y emocional.
@@ -52,10 +52,10 @@ Ninguno bloquea la V1.
 2. **P-002 — Enlaces privados:** invitación a evento aprobada; enlace de acceso a cuenta condicionado (D-021).
 3. **P-006 — Recuperación de contraseña:** fuera de V1 (D-024).
 4. **P-007 — Rate limiting:** in-memory en Render single-instance (D-026).
-5. **P-008 — Entorno de producción:** falta crear Supabase, definir secretos en Render y confirmar orígenes de Vercel.
+5. **P-008 — Entorno de producción:** proyecto Supabase **Ronda** creado, migraciones `0000`–`0003` aplicadas y flujo completo verificado (2026-12-02). Falta desplegar Render/Vercel, definir el dominio y rotar la contraseña compartida por chat.
 
 ## Estado del proyecto
 - Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en **Supabase RondaDB**, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-029.
-- Próximo: revisión visual y despliegue en producción.
-- Bloqueos: ninguno para desarrollar. El despliegue requiere aprobación explícita.
+- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-030.
+- Próximo: crear los servicios de Render y Vercel, elegir dominio o proxy y publicar (P-008).
+- Bloqueos: el despliegue requiere aprobación explícita, cuentas y decisión de dominio. La contraseña de la base debe rotarse antes de abrir al público.

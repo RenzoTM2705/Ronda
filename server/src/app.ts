@@ -53,8 +53,26 @@ export function createApp() {
         }
     });
 
-    // Better Auth owns registration, login, logout and session endpoints.
-    app.on(['POST', 'GET'], '/api/auth/*', (c) => auth.handler(c.req.raw));
+    // Better Auth derives the client IP from X-Forwarded-For to enforce its
+    // rate limits per client. Render terminates TLS in front of the service and
+    // can forward a multi-hop chain, which Better Auth rejects (and then falls
+    // back to a single shared bucket) unless every proxy is listed in
+    // `trustedProxies`. Keeping only the last hop, the address Render appended,
+    // preserves per-client limits without trusting a client-supplied prefix.
+    app.on(['POST', 'GET'], '/api/auth/*', (c) => {
+        const forwarded = c.req.header('x-forwarded-for');
+        const hops = forwarded
+            ?.split(',')
+            .map((part) => part.trim())
+            .filter(Boolean);
+        const clientIp = hops && hops.length > 0 ? hops[hops.length - 1] : null;
+
+        if (clientIp && forwarded !== clientIp) {
+            c.req.raw.headers.set('x-forwarded-for', clientIp);
+        }
+
+        return auth.handler(c.req.raw);
+    });
 
     // Small protected example used by the frontend to prove sessions work.
     app.get('/api/me', async (c) => {

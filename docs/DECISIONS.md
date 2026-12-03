@@ -41,7 +41,7 @@ Estados: **APROBADA**, **APROBADA PARCIAL/CONDICIONADA**, **PENDIENTE**, **DESCA
 | P-002 | Enlaces privados | **Invitación a evento: aprobada.** Enlace de acceso a cuenta: condicionado (D-021). Definir alcance, expiración, revocación, hash y protección ante filtraciones para la invitación. |
 | P-006 | Recuperación de cuenta | **APLAZADA (D-024, D-025).** Canales (email/SMS/códigos), generación, almacenamiento hasheado, expiración y regeneración. No se implementa en V1. |
 | P-007 | Rate limiting multi-instancia | **APLAZADA.** MVP usa rate limiting in-memory en Render single-instance. Si Render escala horizontalmente, migrar a Upstash Redis. No bloqueante para MVP. |
-| P-008 | Entorno de producción | **PENDIENTE.** Crear proyecto Supabase, aplicar migraciones, definir `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `CORS_ORIGIN` en Render, y desplegar. Requiere aprobación explícita antes de publicar. |
+| P-008 | Entorno de producción | **EN CURSO (2026-12-02).** Proyecto Supabase **Ronda** creado, migraciones `0000`–`0003` aplicadas, pooler de sesión configurado y flujo completo verificado contra la base nueva. Falta definir `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `CORS_ORIGIN` en Render, publicar el frontend en Vercel y rotar la contraseña compartida por chat. Requiere aprobación explícita antes de publicar. |
 
 ## Nueva decisión derivada de esta conversación
 
