@@ -153,6 +153,23 @@ Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-
 - Rate limiting para login, invitaciones y sorteo.
 - Backups y plan de rollback antes de datos reales.
 
+### Conexión a Supabase en producción
+- La conexión directa (`db.<ref>.supabase.co:5432`) es solo IPv6; Render no garantiza IPv6 de salida.
+- Usar el **pooler de sesión** (`aws-<índice>-<región>.pooler.supabase.com:5432`) con `sslmode=require`. El índice y la región **no se deducen**: se copian del diálogo *Connect* del panel de Supabase.
+- La misma cadena sirve para `pnpm db:migrate` y para el runtime. `postgres.js` usa `prepare: false` y un pool pequeño (D-026).
+- El Data API queda inaccesible: todas las tablas tienen RLS activa y ninguna política.
+
+### Rate limiting detrás de Render
+- Better Auth calcula el límite por IP a partir de `X-Forwarded-For`. Si la cabecera llega con varios saltos y no hay `trustedProxies`, cae a un único cupo compartido.
+- La API reduce la cabecera al último salto (la IP que añade Render) antes de entregar la petición a Better Auth, de modo que el límite sigue siendo por cliente.
+- El almacén sigue siendo en memoria (P-007): se reinicia con el proceso.
+
+### Render en plan gratuito
+- El servicio gratuito se suspende tras unos 15 minutos sin tráfico.
+- Un monitor externo (UptimeRobot u otro) puede hacer `GET /health` cada 5–10 minutos para mantenerlo despierto.
+- Mantenerlo activo 24/7 consume casi todas las horas de instancia gratuitas del mes; conviene verificar el límite vigente en Render.
+- El ping no sustituye el rate limiting, los backups ni el control de errores.
+
 ### Cookies en producción (SameSite=Lax)
 Las cookies de sesión usan `SameSite=Lax` (D-026). El navegador solo las envía en peticiones cross-site si frontend y API comparten el mismo sitio registrable. Por tanto, el despliegue debe cumplir una de estas opciones:
 

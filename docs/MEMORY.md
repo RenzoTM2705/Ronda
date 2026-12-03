@@ -41,6 +41,6 @@
 
 ## Estado
 - Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
-- Hecho: monorepo pnpm, frontend/backend verdes, esquema migrado en Supabase RondaDB, auth probada, D-001…D-029.
-- Próximo: revisión visual y despliegue en producción.
+- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, D-001…D-030.
+- Próximo: desplegar Render + Vercel, elegir dominio o proxy y rotar la contraseña de la base compartida por chat.
 - Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007, P-008.

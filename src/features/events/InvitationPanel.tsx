@@ -101,7 +101,7 @@ export function InvitationPanel({ eventId }: { eventId: string }) {
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 className="font-heading text-base font-semibold text-text">
                         Enlace de invitación
@@ -111,7 +111,11 @@ export function InvitationPanel({ eventId }: { eventId: string }) {
                         quieras.
                     </p>
                 </div>
-                <Badge tone="neutral">{activeCount} activa(s)</Badge>
+                <Badge tone="neutral" className="shrink-0">
+                    {activeCount === 1
+                        ? '1 activa'
+                        : `${activeCount} activas`}
+                </Badge>
             </div>
 
             <Button

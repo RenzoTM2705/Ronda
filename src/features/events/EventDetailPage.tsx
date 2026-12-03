@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { Alert, Badge, Button, Card, EmptyState, LinkButton } from '@/components/ui';
 import { ArrowRightIcon, GiftIcon, UsersIcon } from '@/components/icons';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { formatEventDate } from '@/lib/date';
 import { getEvent, type EventDetail, type EventStatus } from './events-api';
 import { DrawPanel } from './DrawPanel';
 import { InvitationPanel } from './InvitationPanel';
@@ -21,13 +22,6 @@ const statusMeta: Record<
     completed: { label: 'Finalizado', tone: 'neutral' },
     cancelled: { label: 'Cancelado', tone: 'danger' },
 };
-
-function formatDate(value: string | null) {
-    if (!value) return null;
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat('es', { dateStyle: 'long' }).format(date);
-}
 
 export function EventDetailPage({ eventId }: { eventId: string }) {
     const [event, setEvent] = useState<EventDetail | null>(null);
@@ -154,7 +148,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                     Fecha
                                 </p>
                                 <p className="mt-2 text-text">
-                                    {formatDate(event.eventDate) ??
+                                    {formatEventDate(event.eventDate) ??
                                         'Sin fecha'}
                                 </p>
                             </Card>
