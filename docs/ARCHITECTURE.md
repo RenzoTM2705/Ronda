@@ -57,6 +57,9 @@ Tablas de dominio (migración `server/migrations/0003_*.sql`):
 - `draws` — `uuid` como clave de idempotencia, `event_id`, `created_by`, `participant_count`, `algorithm_version`, `superseded_at`; índice parcial único de sorteo activo por evento.
 - `gift_assignments` — `draw_id`, `giver_id`, `recipient_id`, `revealed_at`; CHECK de no autoasignación y `UNIQUE(draw_id, giver_id|recipient_id)`.
 
+Configuración de dominio (migración `server/migrations/0004_*.sql`):
+- `events.currency` usa `PEN` como moneda por defecto (D-032). Los intercambios existentes conservan la moneda con la que se crearon.
+
 Restricciones mínimas:
 - Un usuario no participa dos veces en el mismo evento.
 - Una asignación por participante en un sorteo válido.
@@ -65,6 +68,7 @@ Restricciones mínimas:
 - Las asignaciones no son consultables por el organizador.
 - Las invitaciones deben ser revocables y tener expiración.
 - El organizador puede ser participante del mismo evento; el sorteo valida reglas del evento (D-015).
+- Solo el organizador puede eliminar un intercambio. El borrado es en cascada: participantes, invitaciones, preferencias, wishlists, elementos de wishlist, sorteos y asignaciones (D-031).
 
 ## 5. Seguridad del sorteo
 - Ejecutar algoritmo en entorno server-side confiable.
@@ -120,7 +124,7 @@ Estructura real en `src/`:
 - `src/hooks`, `src/lib`, `src/styles`, `src/assets`.
 
 Rutas de API del intercambio:
-- `GET/POST /api/events`, `GET/PATCH /api/events/:id`
+- `GET/POST /api/events`, `GET/PATCH/DELETE /api/events/:id`
 - `POST /api/events/:id/invitations`, `GET /api/events/:id/invitations`, `DELETE /api/events/:id/invitations/:invitationId`
 - `GET/PUT /api/events/:id/preferences`
 - `GET/PUT /api/events/:id/wishlist`, `POST /api/events/:id/wishlist/items`, `PATCH/DELETE /api/events/:id/wishlist/items/:itemId`
@@ -142,6 +146,8 @@ Rutas de frontend:
 
 El sorteo se controla desde `DrawPanel` dentro de `/events/:id`, visible solo para el organizador. La revelación se sirve en `RevealPage` y solo muestra la asignación del usuario autenticado.
 
+La eliminación del intercambio se ofrece en `/events/:id` únicamente al organizador. La interfaz pide confirmación explícita, muestra el error si la API falla y, al completarse, vuelve al panel. La autorización real está en el servidor: `DELETE /api/events/:id` valida la sesión y que el usuario sea el organizador antes de borrar.
+
 Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-current`, título por página. `vercel.json` reescribe `/(.*)` a `index.html`.
 
 ## 9. Operación
@@ -152,6 +158,12 @@ Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-
 - Logs sin tokens, contraseñas ni asignaciones.
 - Rate limiting para login, invitaciones y sorteo.
 - Backups y plan de rollback antes de datos reales.
+
+### Estado del despliegue
+- Frontend: https://ronda-red-eight.vercel.app
+- API: https://ronda-pjjo.onrender.com
+- `/health` y `/health/db` responden `200`; el proxy `/api/*` de Vercel está operativo.
+- La migración `0004` debe aplicarse en producción al desplegar; hasta entonces, la API ya crea eventos con `PEN`, pero el valor por defecto de PostgreSQL sigue siendo `EUR`.
 
 ### Conexión a Supabase en producción
 - La conexión directa (`db.<ref>.supabase.co:5432`) es solo IPv6; Render no garantiza IPv6 de salida.
