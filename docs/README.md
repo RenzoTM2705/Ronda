@@ -32,6 +32,6 @@ RONDA V1 está desplegada en producción:
 - API: https://ronda-pjjo.onrender.com
 - Base de datos: PostgreSQL en Supabase
 
-El flujo principal está implementado: cuentas, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios. Quedan tareas de cierre operativo: aplicar la migración `0004` en producción, revisar visualmente el flujo público y retirar el proyecto Supabase anterior cuando ya no se necesite.
+El flujo principal está implementado: cuentas, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios. La migración `0004` está aplicada en producción y el valor por defecto de la moneda es `PEN`. Quedan tareas de cierre operativo: revisar visualmente el flujo público y retirar el proyecto Supabase anterior cuando ya no se necesite.
 
 Para el detalle actualizado, consulta [`CONTEXT.md`](CONTEXT.md) y [`TASK.md`](TASK.md).
