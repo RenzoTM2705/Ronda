@@ -42,10 +42,3 @@ RONDA V1 está desplegada en producción:
 
 La documentación completa del producto, la arquitectura y las decisiones vive en [`docs/`](docs/README.md).
 
-## Para GitHub
-
-Descripción corta sugerida para el apartado **About** del repositorio:
-
-> Organiza intercambios de regalos privados: invita, recoge preferencias, sortea y revela cada asignación de forma segura.
-
-Temas sugeridos: `amigo-secreto`, `intercambio-de-regalos`, `react`, `typescript`, `hono`, `postgresql`, `supabase`.
