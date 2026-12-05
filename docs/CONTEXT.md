@@ -43,6 +43,8 @@ Fuera de V1: IA, Spotify, otros eventos, pagos, chat y app nativa.
 - **Better Auth + username plugin** como solución de auth (D-027).
 - **Registro sin email** mediante endpoint propio sobre Better Auth (D-028); sin correos ficticios.
 - **Preferencias privadas por intercambio; wishlist con visibilidad `private|assigned|group`, privada por defecto (D-029).**
+- **Eliminación de intercambios solo por el organizador, con borrado en cascada (D-031).**
+- **Moneda por defecto `PEN`; los intercambios existentes conservan su moneda (D-032).**
 
 ## Pendientes técnicos bloqueantes
 Ninguno bloquea la V1.
@@ -56,6 +58,6 @@ Ninguno bloquea la V1.
 
 ## Estado del proyecto
 - Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
-- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-030.
-- Próximo: corregir el Build Command de Render con `--prod=false`, actualizar la contraseña de la base en `server/.env` y Render, publicar el proxy de Vercel y verificar el flujo público (P-008).
-- Bloqueos: la contraseña de `server/.env` devuelve `28P01`; el servicio de Render existe pero el primer build falló por `NODE_ENV=production`; los cambios del proxy (`vercel.json`, `src/lib/env.ts`, `server/src/app.ts`) están sin commit en `fase-7/despliegue`.
+- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-032.
+- Próximo: publicar la rama `feat/delete-event-pen-currency` (eliminación de intercambios y `PEN` por defecto) y completar la verificación pública de P-008.
+- Bloqueos: ninguno para desarrollar. La migración `0004` cambia el valor por defecto de `events.currency` a `PEN` y debe aplicarse en producción al desplegar.

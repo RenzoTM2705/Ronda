@@ -143,7 +143,7 @@ export const events = pgTable(
         description: text('description'),
         eventDate: text('event_date'), // ISO YYYY-MM-DD, optional
         budgetCents: integer('budget_cents'),
-        currency: text('currency').notNull().default('EUR'),
+        currency: text('currency').notNull().default('PEN'),
         rules: text('rules'),
         status: text('status', { enum: eventStatusValues })
             .notNull()

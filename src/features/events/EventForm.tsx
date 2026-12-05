@@ -53,7 +53,7 @@ export function EventForm({
             description: '',
             eventDate: '',
             budget: '',
-            currency: 'EUR',
+            currency: 'PEN',
             rules: '',
             status: 'draft',
             ...initialValues,
@@ -94,7 +94,7 @@ export function EventForm({
                 data.description?.trim() ? data.description.trim() : null,
             eventDate: data.eventDate ? data.eventDate : null,
             budgetCents,
-            currency: (data.currency?.trim() || 'EUR').toUpperCase(),
+            currency: (data.currency?.trim() || 'PEN').toUpperCase(),
             rules: data.rules?.trim() ? data.rules.trim() : null,
             status: data.status,
         });

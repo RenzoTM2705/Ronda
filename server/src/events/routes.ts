@@ -22,6 +22,7 @@ import {
     createEvent,
     createInvitation,
     createMyWishlistItem,
+    deleteEvent,
     deleteMyWishlistItem,
     eventDetail,
     findValidInvitation,
@@ -96,6 +97,13 @@ eventsRouter.patch('/:id', async (c) => {
     const event = await updateEvent(eventId, c.get('user').id, input);
 
     return c.json({ event });
+});
+
+eventsRouter.delete('/:id', async (c) => {
+    const eventId = parseEventId(c.req.param('id'));
+    const result = await deleteEvent(eventId, c.get('user').id);
+
+    return c.json(result);
 });
 
 // --------------------------------- Sorteo ---------------------------------
