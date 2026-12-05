@@ -105,7 +105,7 @@ export async function createEvent(organizerId: string, input: CreateEventInput) 
                 description: input.description ?? null,
                 eventDate: input.eventDate ?? null,
                 budgetCents: input.budgetCents ?? null,
-                currency: input.currency ?? 'EUR',
+                currency: input.currency ?? 'PEN',
                 rules: input.rules ?? null,
                 status: input.status ?? 'draft',
             })
@@ -138,7 +138,7 @@ export async function updateEvent(
     if (input.description !== undefined) patch.description = input.description;
     if (input.eventDate !== undefined) patch.eventDate = input.eventDate;
     if (input.budgetCents !== undefined) patch.budgetCents = input.budgetCents;
-    if (input.currency !== undefined) patch.currency = input.currency ?? 'EUR';
+    if (input.currency !== undefined) patch.currency = input.currency ?? 'PEN';
     if (input.rules !== undefined) patch.rules = input.rules;
     if (input.status !== undefined) patch.status = input.status;
 
@@ -149,6 +149,20 @@ export async function updateEvent(
         .returning();
 
     return updated;
+}
+
+/**
+ * Deletes an event and every row that depends on it. All domain tables use
+ * `ON DELETE CASCADE` (participants, invitations, preferences, wishlists,
+ * wishlist items, draws and gift assignments), so a single delete keeps the
+ * database consistent. Only the organizer may do this.
+ */
+export async function deleteEvent(eventId: string, organizerId: string) {
+    const event = await requireOrganizer(eventId, organizerId);
+
+    await db.delete(events).where(eq(events.id, event.id));
+
+    return { deleted: true, eventId: event.id };
 }
 
 // --------------------------------- Sorteo -----------------------------------

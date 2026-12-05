@@ -1,5 +1,10 @@
 # TASK.md — Tarea activa
 
+## Trabajo en curso (2026-12-04)
+- Rama `feat/delete-event-pen-currency`: eliminación de intercambios por el organizador (D-031) y moneda por defecto `PEN` (D-032).
+- Implementado y verificado en local; falta commit/push y aplicar la migración `0004` al desplegar.
+- P-008 (despliegue público) sigue pendiente; ver abajo.
+
 ## Tarea
 Desplegar RONDA V1 en producción: Supabase (hecho), API en Render y frontend en Vercel.
 

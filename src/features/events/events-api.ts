@@ -207,6 +207,13 @@ export function updateEvent(
     ).then((data) => data.event);
 }
 
+export function deleteEvent(eventId: string) {
+    return apiFetch<{ deleted: boolean; eventId: string }>(
+        `/api/events/${encodeURIComponent(eventId)}`,
+        { method: 'DELETE' },
+    );
+}
+
 // ---------------------------------- Sorteo ----------------------------------
 
 export function closeEvent(eventId: string) {

@@ -18,6 +18,8 @@
 - **Auth V1: Better Auth + username plugin (D-027).** username + password. Email opcional solo formato (D-023). Sin OAuth. Sin recuperación (D-024).
 - **Registro sin email: endpoint propio sobre Better Auth (D-028).** No se usan correos ficticios.
 - **Preferencias privadas y wishlist con visibilidad `private|assigned|group` (D-029), privada por defecto.**
+- **Eliminación de intercambios solo por el organizador, con borrado en cascada y confirmación (D-031).**
+- **Moneda por defecto: `PEN` (D-032); los intercambios existentes conservan su moneda.**
 - Backend: Hono en Render; tablas Better Auth `user`, `session`, `account`, `verification` con Drizzle; migraciones en `server/migrations`.
 - Enlace de acceso a cuenta: condicionado, no en flujo base (D-021).
 
@@ -41,6 +43,6 @@
 
 ## Estado
 - Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
-- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, D-001…D-030.
-- Próximo: completar P-008 (Render + Vercel); la contraseña de la base debe actualizarse en `server/.env` y Render y el proxy de Vercel debe publicarse.
+- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, D-001…D-032.
+- Próximo: completar P-008 (Render + Vercel) y publicar la rama `feat/delete-event-pen-currency` con la eliminación de intercambios y la moneda `PEN` por defecto.
 - Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007, P-008.

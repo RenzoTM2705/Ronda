@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { navigate } from '@/app/router';
 import { Link } from '@/components/Link';
 import { PageLoader } from '@/components/layout/PageLoader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -7,7 +8,12 @@ import { Alert, Badge, Button, Card, EmptyState, LinkButton } from '@/components
 import { ArrowRightIcon, GiftIcon, UsersIcon } from '@/components/icons';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatEventDate } from '@/lib/date';
-import { getEvent, type EventDetail, type EventStatus } from './events-api';
+import {
+    deleteEvent,
+    getEvent,
+    type EventDetail,
+    type EventStatus,
+} from './events-api';
 import { DrawPanel } from './DrawPanel';
 import { InvitationPanel } from './InvitationPanel';
 
@@ -27,6 +33,8 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     const [event, setEvent] = useState<EventDetail | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         setIsLoading(true);
@@ -51,6 +59,33 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     }, [load]);
 
     usePageTitle(event ? `${event.name} — RONDA` : 'Intercambio — RONDA');
+
+    async function handleDelete() {
+        if (!event) return;
+
+        if (
+            !window.confirm(
+                `¿Eliminar "${event.name}"? Se borrarán también sus participantes, invitaciones, preferencias, wishlists y sorteo. Esta acción no se puede deshacer.`,
+            )
+        ) {
+            return;
+        }
+
+        setDeleteError(null);
+        setIsDeleting(true);
+
+        try {
+            await deleteEvent(event.id);
+            navigate('/dashboard', { replace: true });
+        } catch (cause) {
+            setDeleteError(
+                cause instanceof Error
+                    ? cause.message
+                    : 'No se pudo eliminar el intercambio.',
+            );
+            setIsDeleting(false);
+        }
+    }
 
     if (isLoading) {
         return <PageLoader label="Cargando intercambio" />;
@@ -129,6 +164,13 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                     >
                                         Mis preferencias
                                     </LinkButton>
+                                    <Button
+                                        variant="destructive"
+                                        isLoading={isDeleting}
+                                        onClick={() => void handleDelete()}
+                                    >
+                                        Eliminar
+                                    </Button>
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -141,6 +183,14 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                                 </div>
                             )}
                         </div>
+
+                        {deleteError ? (
+                            <div className="mt-4">
+                                <Alert tone="error" title="No se pudo eliminar">
+                                    {deleteError}
+                                </Alert>
+                            </div>
+                        ) : null}
 
                         <div className="mt-8 grid gap-4 sm:grid-cols-3">
                             <Card className="p-5">
