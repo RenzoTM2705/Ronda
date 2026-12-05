@@ -1,8 +1,13 @@
 # RONDA — Documentación
 
-Documentación de producto, arquitectura y proceso para RONDA V1.
+RONDA es una aplicación web para organizar intercambios de regalos privados. La V1 implementa **Amigo Secreto**: crear un intercambio, invitar al grupo, recoger preferencias, sortear y revelar cada asignación de forma privada.
+
+Esta carpeta reúne la documentación de producto, arquitectura, diseño y proceso. El resumen de propósito y alcance está en [`../ABOUT.md`](../ABOUT.md).
 
 ## Contenido
+
+- [`../ABOUT.md`](../ABOUT.md) — qué es RONDA, para quién es y qué permite hacer.
+- [`../README.md`](../README.md) — presentación del proyecto y puesta en marcha.
 - `AGENTS.md` — rol, reglas de trabajo y flujo por tarea.
 - `PRD.md` — producto, alcance y requisitos.
 - `ARCHITECTURE.md` — modelo de datos, rutas, seguridad y despliegue.
@@ -10,13 +15,23 @@ Documentación de producto, arquitectura y proceso para RONDA V1.
 - `CONTEXT.md` — estado operativo actual.
 - `MEMORY.md` — contexto estable y decisiones resumidas.
 - `DECISIONS.md` — decisiones aprobadas, pendientes y descartadas.
-- `TASK.md` — tarea activa y criterios de aceptación.
+- `TASK.md` — trabajo activo y criterios de aceptación.
 
 ## Cómo utilizarlo
+
 1. Usa `docs/` como fuente de verdad del proyecto.
 2. Lee en este orden: `AGENTS.md` → `PRD.md` → `CONTEXT.md` → `DECISIONS.md` → `TASK.md` → documento especializado de la tarea.
 3. Antes de implementar, confirma el estado real del repositorio y los scripts de `package.json`.
 4. Al cerrar una tarea, actualiza `TASK.md`, `CONTEXT.md`, `MEMORY.md` o `DECISIONS.md` solo si corresponde.
 
-## Nota
-El producto está completo en local: landing, cuentas, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación. El despliegue a Supabase/Render/Vercel sigue pendiente y requiere aprobación explícita.
+## Estado
+
+RONDA V1 está desplegada en producción:
+
+- Aplicación: https://ronda-red-eight.vercel.app
+- API: https://ronda-pjjo.onrender.com
+- Base de datos: PostgreSQL en Supabase
+
+El flujo principal está implementado: cuentas, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios. Quedan tareas de cierre operativo: aplicar la migración `0004` en producción, revisar visualmente el flujo público y retirar el proyecto Supabase anterior cuando ya no se necesite.
+
+Para el detalle actualizado, consulta [`CONTEXT.md`](CONTEXT.md) y [`TASK.md`](TASK.md).
