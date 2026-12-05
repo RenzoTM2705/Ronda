@@ -54,11 +54,11 @@ Ninguno bloquea la V1.
 2. **P-002 — Enlaces privados:** invitación a evento aprobada; enlace de acceso a cuenta condicionado (D-021).
 3. **P-006 — Recuperación de contraseña:** fuera de V1 (D-024).
 4. **P-007 — Rate limiting:** in-memory en Render single-instance (D-026).
-5. **P-008 — Entorno de producción:** **DESPLEGADO (2026-12-04).** Supabase, Render y Vercel están operativos; `/health` y `/health/db` responden `200` y el proxy `/api/*` de Vercel está verificado. Quedan la migración `0004`, la revisión visual manual, la verificación completa del flujo público y la retirada del proyecto Supabase anterior.
+5. **P-008 — Entorno de producción:** **DESPLEGADO (2026-12-04).** Supabase, Render y Vercel están operativos; `/health` y `/health/db` responden `200` y el proxy `/api/*` de Vercel está verificado. La migración `0004` está aplicada y el default de la moneda es `PEN`. Quedan la revisión visual manual, la verificación completa del flujo público y la retirada del proyecto Supabase anterior.
 
 ## Estado del proyecto
 - Producto completo y desplegado: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios.
 - Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada, auth probada, sorteo atómico con asignaciones privadas, revelación propia, D-001…D-032.
 - Documentación actualizada: `README.md`, `ABOUT.md`, índice de `docs/` y documentos de producto, arquitectura, contexto y decisiones.
-- Próximo: aplicar la migración `0004` en producción, completar la revisión visual y el flujo público, y eliminar el proyecto Supabase anterior cuando ya no se necesite.
-- Bloqueos: ninguno para desarrollar. La migración `0004` cambia el valor por defecto de `events.currency` a `PEN`; hasta aplicarla, la API ya crea eventos con `PEN`, pero el default de PostgreSQL sigue siendo `EUR`.
+- Próximo: completar la revisión visual y el flujo público, y eliminar el proyecto Supabase anterior cuando ya no se necesite.
+- Bloqueos: ninguno para desarrollar. La migración `0004` está aplicada en producción: el default de `events.currency` en PostgreSQL es `PEN`.
