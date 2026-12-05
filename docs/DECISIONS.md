@@ -41,7 +41,7 @@ Estados: **APROBADA**, **APROBADA PARCIAL/CONDICIONADA**, **PENDIENTE**, **DESCA
 | P-002 | Enlaces privados | **Invitación a evento: aprobada.** Enlace de acceso a cuenta: condicionado (D-021). Definir alcance, expiración, revocación, hash y protección ante filtraciones para la invitación. |
 | P-006 | Recuperación de cuenta | **APLAZADA (D-024, D-025).** Canales (email/SMS/códigos), generación, almacenamiento hasheado, expiración y regeneración. No se implementa en V1. |
 | P-007 | Rate limiting multi-instancia | **APLAZADA.** MVP usa rate limiting in-memory en Render single-instance. Si Render escala horizontalmente, migrar a Upstash Redis. No bloqueante para MVP. |
-| P-008 | Entorno de producción | **EN CURSO (2026-12-02).** Proyecto Supabase **Ronda** creado, migraciones `0000`–`0003` aplicadas, pooler de sesión configurado y flujo completo verificado contra la base nueva. Falta definir `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y `CORS_ORIGIN` en Render, publicar el frontend en Vercel y rotar la contraseña compartida por chat. Requiere aprobación explícita antes de publicar. |
+| P-008 | Entorno de producción | **DESPLEGADO (2026-12-04).** Proyecto Supabase **Ronda**, API en Render y frontend en Vercel operativos. `/health` y `/health/db` responden `200`; el proxy `/api/*` de Vercel está verificado. Quedan la migración `0004`, la revisión visual manual, la verificación completa del flujo público y la retirada del proyecto Supabase anterior. |
 
 ## Nueva decisión derivada de esta conversación
 

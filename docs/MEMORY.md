@@ -42,7 +42,8 @@
 - Priorizar frontend de alta calidad sin descuidar funcionamiento real.
 
 ## Estado
-- Producto completo en local: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo y revelación.
-- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada de extremo a extremo, auth probada, D-001…D-032.
-- Próximo: completar P-008 (Render + Vercel) y publicar la rama `feat/delete-event-pen-currency` con la eliminación de intercambios y la moneda `PEN` por defecto.
-- Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007, P-008.
+- Producto completo y desplegado: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios.
+- Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada, auth probada, D-001…D-032. Render, Vercel y el proxy `/api/*` están operativos.
+- Documentación actualizada: `README.md`, `ABOUT.md`, índice de `docs/`, producto, arquitectura, contexto y decisiones.
+- Próximo: aplicar la migración `0004` en producción, completar la revisión visual y el flujo público, y eliminar el proyecto Supabase anterior cuando ya no se necesite.
+- Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007; cierre operativo de P-008.

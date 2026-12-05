@@ -19,7 +19,7 @@ RONDA ayuda a organizar intercambios privados de Amigo Secreto desde la invitaci
 Cuenta global que puede organizar y participar en varios intercambios.
 
 ### Organizador
-Puede crear/configurar el intercambio, gestionar participantes, cerrar inscripciones y ejecutar el sorteo. No puede consultar asignaciones individuales, ni directa ni indirectamente.
+Puede crear/configurar el intercambio, gestionar participantes, cerrar inscripciones, ejecutar el sorteo y eliminar el intercambio cuando ya no se necesita. No puede consultar asignaciones individuales, ni directa ni indirectamente.
 
 ### Participante
 Puede ver información pública del intercambio, actualizar sus datos y preferencias dentro de los límites establecidos, y consultar únicamente su propia asignación una vez habilitada la revelación.
@@ -46,6 +46,8 @@ El organizador crea un intercambio con, como mínimo:
 - Parámetros de participación y sorteo que estén aprobados.
 
 El sistema valida campos, permisos y consistencia en servidor.
+
+El organizador puede **eliminar el intercambio**. La acción borra también participantes, invitaciones, preferencias, wishlists, sorteo y asignaciones; la interfaz debe pedir confirmación explícita y advertir de que es irreversible.
 
 ### 4.3 Invitación
 - Generar enlace de invitación único y revocable.
@@ -118,6 +120,8 @@ Validar transiciones en servidor. No permitir operaciones incompatibles con el e
 - El organizador puede participar en su propio intercambio si el evento lo permite, sin autoasignación (D-015).
 - El re-sorteo respeta D-016: permitido antes de revelación, prohibido después, idempotente.
 - La wishlist está disponible y su visibilidad la controla el usuario (D-017).
+- Solo el organizador puede eliminar un intercambio, con confirmación explícita y borrado en cascada (D-031).
+- La moneda por defecto es `PEN`; los intercambios existentes conservan la suya (D-032).
 
 ## 7. Fuera de alcance
 IA, Spotify, otros módulos de eventos, pagos, chat, aplicación nativa y analítica no esencial.

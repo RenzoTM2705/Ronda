@@ -43,6 +43,8 @@ Definir y reutilizar:
 
 Cada componente interactivo debe tener estados default, hover, focus-visible, active, disabled y loading cuando corresponda.
 
+Las acciones destructivas, como eliminar un intercambio, usan el variant `destructive`, un texto explícito y una confirmación que explique qué datos se borrarán y que la acción es irreversible. Nunca se ejecutan solo con un clic.
+
 ## 5. Dashboard hybrid
 - Navegación discreta y comprensible.
 - Resumen visual de intercambios activos.
