@@ -163,7 +163,7 @@ Router sin dependencia: historia del navegador, `popstate`, `Link`, foco, `aria-
 - Frontend: https://ronda-red-eight.vercel.app
 - API: https://ronda-pjjo.onrender.com
 - `/health` y `/health/db` responden `200`; el proxy `/api/*` de Vercel está operativo.
-- La migración `0004` debe aplicarse en producción al desplegar; hasta entonces, la API ya crea eventos con `PEN`, pero el valor por defecto de PostgreSQL sigue siendo `EUR`.
+- La migración `0004` está aplicada en producción: el valor por defecto de `events.currency` en PostgreSQL es `PEN`.
 
 ### Conexión a Supabase en producción
 - La conexión directa (`db.<ref>.supabase.co:5432`) es solo IPv6; Render no garantiza IPv6 de salida.

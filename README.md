@@ -47,11 +47,10 @@ RONDA V1 está desplegada en producción:
 - **API:** https://ronda-pjjo.onrender.com
 - **Base de datos:** PostgreSQL en Supabase
 
-El flujo principal está implementado y verificado en local: cuentas, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios. La API y el proxy de Vercel están operativos; `/health` y `/health/db` responden correctamente.
+El flujo principal está implementado y verificado en local: cuentas, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios. La API y el proxy de Vercel están operativos; `/health` y `/health/db` responden correctamente. La migración `0004` ya está aplicada en producción y el valor por defecto de la moneda en PostgreSQL es `PEN`.
 
 Pendiente de cierre:
 
-- Aplicar la migración `0004` en producción para alinear el valor por defecto de la moneda en PostgreSQL con `PEN`.
 - Revisión visual manual y verificación completa del flujo desde el dominio público.
 - Eliminar el proyecto Supabase anterior cuando ya no se necesite.
 

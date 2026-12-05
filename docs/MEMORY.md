@@ -45,5 +45,5 @@
 - Producto completo y desplegado: landing, dashboard, intercambios, invitaciones, preferencias, wishlist, sorteo, revelación y eliminación de intercambios.
 - Hecho: monorepo pnpm, frontend/backend verdes, base de producción **Ronda** en Supabase migrada y verificada, auth probada, D-001…D-032. Render, Vercel y el proxy `/api/*` están operativos.
 - Documentación actualizada: `README.md`, `ABOUT.md`, índice de `docs/`, producto, arquitectura, contexto y decisiones.
-- Próximo: aplicar la migración `0004` en producción, completar la revisión visual y el flujo público, y eliminar el proyecto Supabase anterior cuando ya no se necesite.
+- Próximo: completar la revisión visual y el flujo público, y eliminar el proyecto Supabase anterior cuando ya no se necesite. La migración `0004` está aplicada en producción (`events.currency` por defecto `PEN`).
 - Bloqueos: ninguno para desarrollar. Deuda: P-002, P-006, P-007; cierre operativo de P-008.
